@@ -11,7 +11,8 @@ stream_url = 'https://stream.wikimedia.org/v2/stream/mediawiki.recentchange'
 headers = {'User-Agent': 'DreamRimmer bot (https://meta.wikimedia.org/wiki/User:Max)'}
 seen = set()
 
-with EventSource(stream_url, headers=headers) as stream:
+# connects again when nothing comes for a minute
+with EventSource(stream_url, headers=headers, timeout=60) as stream:
     for event in stream:
         if event.type != 'message':
             continue
@@ -22,6 +23,9 @@ with EventSource(stream_url, headers=headers) as stream:
         if change['meta']['domain'] == 'canary' or change.get('wiki') != 'metawiki':
             continue
         if (change.get('log_type'), change.get('log_action')) != ('gblrename', 'rename') or change['log_id'] in seen:
+            continue
+        # hidden log entries have no details
+        if not isinstance(change.get('log_params'), dict):
             continue
         if len(seen) > 5000:
             seen.clear()
@@ -64,7 +68,7 @@ with EventSource(stream_url, headers=headers) as stream:
             response = requests.post(webhook, json={'embeds': [embed]}, timeout=20)
             # too many at once, discord says how long to wait
             while response.status_code == 429:
-                time.sleep(response.json()['retry_after'])
+                time.sleep(response.json().get('retry_after', 2))
                 response = requests.post(webhook, json={'embeds': [embed]}, timeout=20)
         except requests.RequestException as error:
             # the error text can have the webhook in it
