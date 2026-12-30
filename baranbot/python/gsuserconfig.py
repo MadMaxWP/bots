@@ -87,7 +87,9 @@ for kind, wiki in [('global', 'metawiki'), *(('local', wiki) for wiki in wikis)]
             if key in running and (group in old) != (group in new):
                 # it ended here, or earlier if it had expired
                 start, end, log = running.pop(key)
-                periods.setdefault(key, []).append((start, min(end or time, time), log))
+                # given again without an end, only the last one counts
+                if group in old or (end and end <= time):
+                    periods.setdefault(key, []).append((start, min(end or time, time), log))
             if group in new and group not in old:
                 running[key] = (time, new_expiries[group], log_id)
             elif group in new and key in running:
