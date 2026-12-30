@@ -49,6 +49,9 @@ def main():
     for code in plan.codes(tools):
         # toolforge wants a Procfile, the real commands are in tasks.yaml
         extra = {} if exists(f'HEAD:{code}/Procfile') else {'Procfile': 'nothing: true\n'}
+        # the homepage shows the tasks
+        if code == 'shared/web':
+            extra['tasks.yaml'] = (plan.root / 'tasks.yaml').read_text()
         push(plan.branch(code), message, extra, f'HEAD:{code}')
 
     known = {}

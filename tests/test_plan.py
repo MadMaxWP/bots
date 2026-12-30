@@ -26,7 +26,7 @@ class PlanTest(unittest.TestCase):
 a:
   one: {enabled: true, code: a/py, run: python one.py, schedule: "@hourly"}
   two: {enabled: true, code: a/py, run: python two.py, schedule: "@daily"}
-  three: {enabled: true, code: a/js, run: node three.js}
+  three: {enabled: true, code: a/js, run: node three.js, about: Third., port: 8000, publish: /}
   quiet: {enabled: false}
 ''')['a']
         parts = plan.config('a', tasks, ['gone', 'one', 'quiet'], 'me/bots', self.base)['components']
@@ -34,7 +34,7 @@ a:
         self.assertEqual(parts['cleaner']['run']['command'], 'python cleaner.py gone quiet')
         self.assertEqual(parts['one']['build']['ref'], 'build/a-py')
         self.assertEqual(parts['one']['run']['command'], 'env PYWIKIBOT_DIR=/data/project/a python one.py')
-        self.assertEqual(parts['three']['run']['command'], 'node three.js')
+        self.assertEqual(parts['three']['run'], {'command': 'node three.js', 'mount': 'all', 'port': 8000, 'publish': '/'})
         self.assertEqual(parts['two']['build'], {'reuse_from': 'one'})
         self.assertEqual(parts['three']['component_type'], 'continuous')
 
@@ -49,6 +49,9 @@ a:
             'x: {enabled: true, code: ../a, run: x}',
             'x: {enabled: true, code: a/py, run: x, timeout: 5}',
             'x: {enabled: false, shedule: "@daily"}',
+            'x: {enabled: true, code: a/py, run: x, publish: /}',
+            'x: {enabled: true, code: a/py, run: x, port: 8000, schedule: "@daily"}',
+            'x: {enabled: true, code: a/py, run: x, page: w:Main Page}',
         ):
             with self.subTest(task), self.assertRaises(plan.BadTasks):
                 self.load('a:\n  ' + task)

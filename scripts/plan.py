@@ -6,8 +6,12 @@ import yaml
 root = Path(__file__).resolve().parent.parent
 name_rule = re.compile(r'[a-z0-9]([-a-z0-9]*[a-z0-9])?([.][a-z0-9]([-a-z0-9]*[a-z0-9])?)*')
 languages = {'requirements.txt': 'python', 'composer.json': 'php', 'package.json': 'node'}
-allowed = {'enabled', 'code', 'run', 'schedule', 'mount', 'memory', 'cpu', 'emails', 'timeout', 'retry', 'replicas'}
+allowed = {
+    'enabled', 'about', 'page', 'code', 'run', 'schedule', 'mount', 'memory', 'cpu', 'emails', 'timeout', 'retry',
+    'replicas', 'port', 'publish', 'health_check_http',
+}
 only_scheduled = {'timeout', 'retry'}
+only_continuous = {'replicas', 'port', 'publish', 'health_check_http'}
 
 
 class BadTasks(Exception):
@@ -33,8 +37,12 @@ def check_task(tool, name, task, base):
             raise BadTasks(f'{where}: {key} is missing')
     if 'schedule' not in task and only_scheduled & set(task):
         raise BadTasks(f'{where}: timeout and retry need a schedule')
-    if 'schedule' in task and 'replicas' in task:
-        raise BadTasks(f'{where}: replicas is not for scheduled tasks')
+    if 'schedule' in task and (wrong := only_continuous & set(task)):
+        raise BadTasks(f'{where}: {", ".join(sorted(wrong))} is not for scheduled tasks')
+    if 'publish' in task and 'port' not in task:
+        raise BadTasks(f'{where}: publish needs a port')
+    if not str(task.get('page', 'https://')).startswith('https://'):
+        raise BadTasks(f'{where}: page must be a full link')
     check_code(where, task['code'], base)
 
 
@@ -58,6 +66,8 @@ def load(base=root):
             tools[tool] = {}
         for name, task in (tasks or {}).items():
             check_task(tool, name, task, base)
+        if sum(task['enabled'] and 'publish' in task for task in (tasks or {}).values()) > 1:
+            raise BadTasks(f'{tool}: only one task can have publish')
     return tools
 
 
@@ -107,7 +117,9 @@ def config(tool, tasks, known, repo, base=root):
         # the login stays in user-config.py in the tool's home
         if run['mount'] == 'all' and uses_pywikibot(base / task['code']):
             run['command'] = f'env PYWIKIBOT_DIR=/data/project/{tool} {task["run"]}'
-        for key in ('schedule', 'memory', 'cpu', 'emails', 'timeout', 'retry', 'replicas'):
+        for key in (
+            'schedule', 'memory', 'cpu', 'emails', 'timeout', 'retry', 'replicas', 'port', 'publish', 'health_check_http',
+        ):
             if key in task:
                 run[key] = str(task[key]) if key in ('memory', 'cpu') else task[key]
         kind = 'scheduled' if 'schedule' in task else 'continuous'
