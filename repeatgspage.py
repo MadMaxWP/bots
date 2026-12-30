@@ -1,17 +1,22 @@
-import json
-import os
 from datetime import datetime, timezone
-from pathlib import Path
 
 import pymysql
 import pywikibot
 import toolforge
 
 site = pywikibot.Site('meta', 'meta')
-prefixes = {
-    wiki['dbname']: wiki['prefix']
-    for wiki in json.loads(Path(os.environ['TOOL_DATA_DIR'], 'wikidata_prefixes.json').read_text())
+projects = {
+    'wikipedia': 'w', 'wiktionary': 'wikt', 'wikibooks': 'b', 'wikinews': 'n', 'wikiquote': 'q',
+    'wikisource': 's', 'wikiversity': 'v', 'wikivoyage': 'voy',
 }
+
+languages = set()
+own_prefixes = {}
+for entry in site.siteinfo['interwikimap']:
+    if entry['url'].endswith('.wikipedia.org/wiki/$1'):
+        languages.add(entry['prefix'])
+    if entry['url'].endswith('/wiki/$1'):
+        own_prefixes.setdefault(entry['url'].split('/')[2], entry['prefix'])
 
 wikiset = site.simple_request(
     action='query', list='wikisets', wsfrom='Opted-out of global sysop wikis', wsprop='wikisincluded',
@@ -19,9 +24,20 @@ wikiset = site.simple_request(
 
 with toolforge.connect('meta') as db, db.cursor() as cursor:
     cursor.execute(
-        'SELECT dbname FROM wiki WHERE is_closed = 0 AND dbname IN %s', (list(wikiset['wikisincluded'].values()),),
+        'SELECT dbname, url FROM wiki WHERE is_closed = 0 AND dbname IN %s',
+        (list(wikiset['wikisincluded'].values()),),
     )
-    wikis = [row[0].decode() if isinstance(row[0], bytes) else row[0] for row in cursor.fetchall()]
+    wikis = [[value.decode() if isinstance(value, bytes) else value for value in row] for row in cursor.fetchall()]
+
+# trwiktionary is wikt:tr, wikis like species have their own prefix
+prefixes = {}
+for wiki, url in wikis:
+    host = url.split('/')[2]
+    language, project = host.split('.')[:2]
+    if language in languages and project in projects:
+        prefixes[wiki] = f'{projects[project]}:{language}'
+    else:
+        prefixes[wiki] = own_prefixes.get(host)
 
 query = """
     SELECT REPLACE(log_title, '_', ' '), COUNT(DISTINCT log_timestamp) AS deletions, MAX(log_timestamp) AS last
@@ -42,7 +58,7 @@ text = (
     f"''Last updated {datetime.now(timezone.utc):%H:%M, %d %B %Y (UTC)}''\n\n"
     '== Repeatedly created pages ==\n\n{| class="wikitable sortable"\n! Page !! Deletion count !! Last deletion\n'
 )
-for wiki in wikis:
+for wiki, url in wikis:
     if wiki == 'viwiki':
         continue
     try:
@@ -56,7 +72,7 @@ for wiki in wikis:
         text += f"|-\n! colspan=3 style='background:#ddd;' | {wiki}\n"
     for title, count, last in rows:
         title = title.decode()
-        link = f'[[:{prefixes[wiki]}:{title}|{title}]]' if prefixes.get(wiki) else title
+        link = f'[[:{prefixes[wiki]}:{title}|{title}]]' if prefixes[wiki] else title
         deleted = datetime.strptime(last.decode(), '%Y%m%d%H%M%S')
         text += f"|-\n| {link} || style='text-align:center;' | {count} || {deleted:%d&nbsp;%B&nbsp;%Y&nbsp;%H:%M:%S}\n"
 text += '|}'
