@@ -15,6 +15,7 @@ class PlanTest(unittest.TestCase):
         for code, file in (('a/py', 'requirements.txt'), ('a/php', 'composer.json'), ('a/js', 'package.json')):
             (self.base / code).mkdir(parents=True)
             (self.base / code / file).touch()
+        (self.base / 'a/py/requirements.txt').write_text('pywikibot==11\n')
 
     def load(self, text):
         (self.base / 'tasks.yaml').write_text(text)
@@ -28,10 +29,12 @@ a:
   three: {enabled: true, code: a/js, run: node three.js}
   quiet: {enabled: false}
 ''')['a']
-        parts = plan.config('a', tasks, ['gone', 'one', 'quiet'], 'me/bots')['components']
+        parts = plan.config('a', tasks, ['gone', 'one', 'quiet'], 'me/bots', self.base)['components']
         self.assertEqual(list(parts), ['cleaner', 'one', 'two', 'three'])
         self.assertEqual(parts['cleaner']['run']['command'], 'python cleaner.py gone quiet')
         self.assertEqual(parts['one']['build']['ref'], 'build/a-py')
+        self.assertEqual(parts['one']['run']['command'], 'env PYWIKIBOT_DIR=/data/project/a python one.py')
+        self.assertEqual(parts['three']['run']['command'], 'node three.js')
         self.assertEqual(parts['two']['build'], {'reuse_from': 'one'})
         self.assertEqual(parts['three']['component_type'], 'continuous')
 
