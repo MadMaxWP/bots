@@ -1,5 +1,4 @@
 import json
-import sys
 from datetime import datetime, timezone
 
 import pywikibot
@@ -8,9 +7,6 @@ import toolforge
 pywikibot.config.put_throttle = 0
 site = pywikibot.Site('en', 'wikipedia')
 request_link = '[[Wikipedia:Bots/Requests for approval/DreamRimmer bot II 3|bot]]'
-
-if 'run' not in pywikibot.Page(site, 'User:DreamRimmer bot II/Task3Switch').text:
-    sys.exit()
 
 ignore_page = pywikibot.Page(site, 'User:Max/G13IGNORE.json')
 ignored = {item['title'] for item in json.loads(ignore_page.text).get('ignored_drafts', [])}
