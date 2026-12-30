@@ -1,0 +1,116 @@
+import re
+from pathlib import Path
+
+import yaml
+
+root = Path(__file__).resolve().parent.parent
+name_rule = re.compile(r'[a-z0-9]([-a-z0-9]*[a-z0-9])?([.][a-z0-9]([-a-z0-9]*[a-z0-9])?)*')
+languages = {'requirements.txt': 'python', 'composer.json': 'php', 'package.json': 'node'}
+allowed = {'enabled', 'code', 'run', 'schedule', 'mount', 'memory', 'cpu', 'emails', 'timeout', 'retry', 'replicas'}
+only_scheduled = {'timeout', 'retry'}
+
+
+class BadTasks(Exception):
+    pass
+
+
+def check_task(tool, name, task, base):
+    where = f'{tool}/{name}'
+    if name == 'cleaner':
+        raise BadTasks(f'{where}: the name cleaner is taken')
+    if not isinstance(name, str) or len(name) > 52 or not name_rule.fullmatch(name):
+        raise BadTasks(f'{where}: use small letters, numbers, - and . only, 52 at most')
+    if not isinstance(task, dict):
+        raise BadTasks(f'{where}: nothing is set')
+    if unknown := set(task) - allowed:
+        raise BadTasks(f'{where}: unknown {", ".join(sorted(unknown))}')
+    if not isinstance(task.get('enabled'), bool):
+        raise BadTasks(f'{where}: enabled must be true or false')
+    if not task['enabled']:
+        return
+    for key in ('code', 'run'):
+        if not isinstance(task.get(key), str) or not task[key].strip():
+            raise BadTasks(f'{where}: {key} is missing')
+    if 'schedule' not in task and only_scheduled & set(task):
+        raise BadTasks(f'{where}: timeout and retry need a schedule')
+    if 'schedule' in task and 'replicas' in task:
+        raise BadTasks(f'{where}: replicas is not for scheduled tasks')
+    check_code(where, task['code'], base)
+
+
+def check_code(where, code, base):
+    folder = (base / code).resolve()
+    if not folder.is_relative_to(base.resolve()) or folder == base.resolve() or not folder.is_dir():
+        raise BadTasks(f'{where}: no folder {code}')
+    found = {language for file, language in languages.items() if (folder / file).exists()}
+    if not found:
+        raise BadTasks(f'{where}: {code} needs requirements.txt, composer.json or package.json')
+    if {'python', 'php'} <= found:
+        raise BadTasks(f'{where}: python and php can not share a folder')
+
+
+def load(base=root):
+    tools = yaml.safe_load((base / 'tasks.yaml').read_text())
+    if not isinstance(tools, dict) or not tools:
+        raise BadTasks('tasks.yaml is empty')
+    for tool, tasks in tools.items():
+        if tasks is None:
+            tools[tool] = {}
+        for name, task in (tasks or {}).items():
+            check_task(tool, name, task, base)
+    return tools
+
+
+def branch(code):
+    return 'build/' + code.replace('/', '-')
+
+
+def codes(tools):
+    used = {task['code'] for tasks in tools.values() for task in tasks.values() if task['enabled']}
+    used.add('cleaner')
+    names = [branch(code) for code in used]
+    if len(names) != len(set(names)):
+        raise BadTasks('two code folders end up with the same branch name')
+    return sorted(used)
+
+
+def config(tool, tasks, known, repo):
+    on = {name: task for name, task in tasks.items() if task['enabled']}
+    remove = sorted(set(known) - set(on))
+    # first, so a task that is back on is off the list before it starts
+    components = {
+        'cleaner': {
+            'component_type': 'scheduled',
+            'build': {'repository': f'https://github.com/{repo}', 'ref': branch('cleaner')},
+            'run': {
+                'command': ' '.join(['python', 'cleaner.py', *remove]),
+                'schedule': '*/5 * * * *',
+                'mount': 'all',
+                'timeout': 240,
+                'emails': 'none',
+            },
+        }
+    }
+    builders = {}
+    for name, task in on.items():
+        if task['code'] in builders:
+            build = {'reuse_from': builders[task['code']]}
+        else:
+            build = {'repository': f'https://github.com/{repo}', 'ref': branch(task['code'])}
+            builders[task['code']] = name
+        run = {'command': task['run'], 'mount': task.get('mount', 'all')}
+        for key in ('schedule', 'memory', 'cpu', 'emails', 'timeout', 'retry', 'replicas'):
+            if key in task:
+                run[key] = str(task[key]) if key in ('memory', 'cpu') else task[key]
+        kind = 'scheduled' if 'schedule' in task else 'continuous'
+        components[name] = {'component_type': kind, 'build': build, 'run': run}
+    return {
+        'config_version': 'v1',
+        'source_url': f'https://raw.githubusercontent.com/{repo}/deploy/{tool}.yaml',
+        'components': components,
+    }
+
+
+if __name__ == '__main__':
+    for tool, tasks in load().items():
+        print(tool, 'on:', ' '.join(name for name, task in tasks.items() if task['enabled']) or 'nothing')
