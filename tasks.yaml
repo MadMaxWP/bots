@@ -1,7 +1,7 @@
 # DreamRimmer bot
 baranbot:
   afd:
-    enabled: false
+    enabled: true
     code: baranbot/python
     run: python afd.py
     schedule: "@hourly"
@@ -9,7 +9,7 @@ baranbot:
     retry: 1
 
   nppchart:
-    enabled: false
+    enabled: true
     code: baranbot/python
     run: python nppchart.py
     schedule: "30 1 * * *"
@@ -17,7 +17,7 @@ baranbot:
     retry: 1
 
   afcchart:
-    enabled: false
+    enabled: true
     code: baranbot/python
     run: python afcchart.py
     schedule: "35 1 * * *"
@@ -46,7 +46,7 @@ baranbot:
     emails: onfailure
 
   ew:
-    enabled: false
+    enabled: true
     code: baranbot/python
     run: python ew.py
     schedule: "*/15 * * * *"
@@ -54,7 +54,7 @@ baranbot:
     retry: 1
 
   globalrenamestats:
-    enabled: false
+    enabled: true
     code: baranbot/python
     run: python globalrenamestats.py
     schedule: "30 1 * * *"
@@ -62,7 +62,7 @@ baranbot:
     retry: 1
 
   gsstats:
-    enabled: false
+    enabled: true
     code: baranbot/python
     run: python gsstats.py
     schedule: "30 0 * * *"
@@ -70,7 +70,7 @@ baranbot:
     retry: 1
 
   gsuser-config:
-    enabled: false
+    enabled: true
     code: baranbot/python
     run: python gsuserconfig.py
     schedule: "15 0 */2 * *"
@@ -78,7 +78,7 @@ baranbot:
     retry: 1
 
   metaadminstats:
-    enabled: false
+    enabled: true
     code: baranbot/python
     run: python metaadminstats.py
     schedule: "0 */12 * * *"
@@ -86,7 +86,7 @@ baranbot:
     retry: 1
 
   metaadminstats2:
-    enabled: false
+    enabled: true
     code: baranbot/python
     run: python metaadminstats2.py
     schedule: "25 11 * * *"
@@ -99,7 +99,7 @@ baranbot:
     run: python nppdiscordrolebot.py
 
   redirect-patroller:
-    enabled: false
+    enabled: true
     code: baranbot/python
     run: python redirectpatroller.py
     schedule: "*/15 * * * *"
@@ -107,7 +107,7 @@ baranbot:
     retry: 1
 
   repeatgspage:
-    enabled: false
+    enabled: true
     code: baranbot/python
     run: python repeatgspage.py
     schedule: "35 0,12 * * *"
@@ -115,7 +115,7 @@ baranbot:
     retry: 1
 
   srparchive:
-    enabled: false
+    enabled: true
     code: baranbot/python
     run: python srparchive.py
     schedule: "5,25,45 * * * *"
@@ -137,7 +137,7 @@ baranbot:
     retry: 1
 
   taskstatus:
-    enabled: false
+    enabled: true
     code: shared/python
     run: python taskstatus.py
     schedule: "20 */3 * * *"
@@ -145,7 +145,7 @@ baranbot:
     retry: 1
 
   logrotate:
-    enabled: false
+    enabled: true
     code: shared/python
     run: python logrotate.py
     schedule: "40 2 * * *"
