@@ -31,38 +31,47 @@ components:
       repository: https://github.com/MadMaxWP/bots
       ref: build/baranbot-python
     run:
-      command: env PYWIKIBOT_DIR=/data/project/baranbot python afd.py
+      command: env PYWIKIBOT_DIR=/data/project/baranbot python start.py --name afd
+        --switch https://en.wikipedia.org/wiki/User:DreamRimmer_bot/Switch/afd afd.py
       mount: all
       schedule: '@hourly'
       emails: onfailure
+      timeout: 3600
       retry: 1
   nppchart:
     component_type: scheduled
     build:
       reuse_from: afd
     run:
-      command: env PYWIKIBOT_DIR=/data/project/baranbot python nppchart.py
+      command: env PYWIKIBOT_DIR=/data/project/baranbot python start.py --name nppchart
+        --switch https://commons.wikimedia.org/wiki/User:DreamRimmer_bot/Switch/nppchart
+        nppchart.py
       mount: all
       schedule: 30 1 * * *
       emails: onfailure
       retry: 1
+      timeout: 21600
   afcchart:
     component_type: scheduled
     build:
       reuse_from: afd
     run:
-      command: env PYWIKIBOT_DIR=/data/project/baranbot python afcchart.py
+      command: env PYWIKIBOT_DIR=/data/project/baranbot python start.py --name afcchart
+        --switch https://commons.wikimedia.org/wiki/User:DreamRimmer_bot/Switch/afcchart
+        afcchart.py
       mount: all
       schedule: 35 1 * * *
       emails: onfailure
       retry: 1
+      timeout: 21600
   discordrename:
     component_type: continuous
     build:
       repository: https://github.com/MadMaxWP/bots
       ref: build/baranbot-discordrename
     run:
-      command: python discordrename.py
+      command: python start.py --name discordrename --switch https://meta.wikimedia.org/wiki/User:DreamRimmer_bot/Switch/discordrename
+        --always discordrename.py
       mount: none
       emails: onfailure
   disrc:
@@ -71,7 +80,9 @@ components:
       repository: https://github.com/MadMaxWP/bots
       ref: build/baranbot-disrc
     run:
-      command: env PYWIKIBOT_DIR=/data/project/baranbot python gsdiscord.py
+      command: env PYWIKIBOT_DIR=/data/project/baranbot python start.py --name disrc
+        --switch https://meta.wikimedia.org/wiki/User:DreamRimmer_bot/Switch/disrc
+        --always gsdiscord.py
       mount: all
       emails: onfailure
   ew:
@@ -79,116 +90,149 @@ components:
     build:
       reuse_from: afd
     run:
-      command: env PYWIKIBOT_DIR=/data/project/baranbot python ew.py
+      command: env PYWIKIBOT_DIR=/data/project/baranbot python start.py --name ew
+        --switch https://en.wikipedia.org/wiki/User:DreamRimmer_bot/Switch/ew ew.py
       mount: all
       schedule: '*/15 * * * *'
       emails: onfailure
+      timeout: 3600
       retry: 1
   globalrenamestats:
     component_type: scheduled
     build:
       reuse_from: afd
     run:
-      command: env PYWIKIBOT_DIR=/data/project/baranbot python globalrenamestats.py
+      command: env PYWIKIBOT_DIR=/data/project/baranbot python start.py --name globalrenamestats
+        --switch https://meta.wikimedia.org/wiki/User:DreamRimmer_bot/Switch/globalrenamestats
+        globalrenamestats.py
       mount: all
       schedule: 30 1 * * *
       emails: onfailure
       retry: 1
+      timeout: 21600
   gsstats:
     component_type: scheduled
     build:
       reuse_from: afd
     run:
-      command: env PYWIKIBOT_DIR=/data/project/baranbot python gsstats.py
+      command: env PYWIKIBOT_DIR=/data/project/baranbot python start.py --name gsstats
+        --switch https://meta.wikimedia.org/wiki/User:DreamRimmer_bot/Switch/gsstats
+        gsstats.py
       mount: all
       schedule: 30 0 * * *
       emails: onfailure
       retry: 1
+      timeout: 21600
   gsuser-config:
     component_type: scheduled
     build:
       reuse_from: afd
     run:
-      command: env PYWIKIBOT_DIR=/data/project/baranbot python gsuserconfig.py
+      command: env PYWIKIBOT_DIR=/data/project/baranbot python start.py --name gsuser-config
+        --switch https://meta.wikimedia.org/wiki/User:DreamRimmer_bot/Switch/gsuser-config
+        gsuserconfig.py
       mount: all
       schedule: 15 0 */2 * *
       emails: onfailure
       retry: 1
+      timeout: 21600
   metaadminstats:
     component_type: scheduled
     build:
       reuse_from: afd
     run:
-      command: env PYWIKIBOT_DIR=/data/project/baranbot python metaadminstats.py
+      command: env PYWIKIBOT_DIR=/data/project/baranbot python start.py --name metaadminstats
+        --switch https://meta.wikimedia.org/wiki/User:DreamRimmer_bot/Switch/metaadminstats
+        metaadminstats.py
       mount: all
       schedule: 0 */12 * * *
       emails: onfailure
       retry: 1
+      timeout: 21600
   metaadminstats2:
     component_type: scheduled
     build:
       reuse_from: afd
     run:
-      command: env PYWIKIBOT_DIR=/data/project/baranbot python metaadminstats2.py
+      command: env PYWIKIBOT_DIR=/data/project/baranbot python start.py --name metaadminstats2
+        --switch https://meta.wikimedia.org/wiki/User:DreamRimmer_bot/Switch/metaadminstats2
+        metaadminstats2.py
       mount: all
       schedule: 25 11 * * *
       emails: onfailure
       retry: 1
+      timeout: 21600
   nppdiscordrolebot:
     component_type: continuous
     build:
       repository: https://github.com/MadMaxWP/bots
       ref: build/baranbot-nppdiscordrolebot
     run:
-      command: python nppdiscordrolebot.py
+      command: python start.py --name nppdiscordrolebot --switch https://en.wikipedia.org/wiki/User:DreamRimmer_bot/Switch/nppdiscordrolebot
+        --always nppdiscordrolebot.py
       mount: all
   redirect-patroller:
     component_type: scheduled
     build:
       reuse_from: afd
     run:
-      command: env PYWIKIBOT_DIR=/data/project/baranbot python redirectpatroller.py
+      command: env PYWIKIBOT_DIR=/data/project/baranbot python start.py --name redirect-patroller
+        --switch https://en.wikipedia.org/wiki/User:DreamRimmer_bot/Switch/redirect-patroller
+        redirectpatroller.py
       mount: all
       schedule: '*/15 * * * *'
       emails: onfailure
+      timeout: 3600
       retry: 1
   repeatgspage:
     component_type: scheduled
     build:
       reuse_from: afd
     run:
-      command: env PYWIKIBOT_DIR=/data/project/baranbot python repeatgspage.py
+      command: env PYWIKIBOT_DIR=/data/project/baranbot python start.py --name repeatgspage
+        --switch https://meta.wikimedia.org/wiki/User:DreamRimmer_bot/Switch/repeatgspage
+        repeatgspage.py
       mount: all
       schedule: 35 0,12 * * *
       emails: onfailure
       retry: 1
+      timeout: 21600
   srparchive:
     component_type: scheduled
     build:
       reuse_from: afd
     run:
-      command: env PYWIKIBOT_DIR=/data/project/baranbot python srparchive.py
+      command: env PYWIKIBOT_DIR=/data/project/baranbot python start.py --name srparchive
+        --switch https://meta.wikimedia.org/wiki/User:DreamRimmer_bot/Switch/srparchive
+        srparchive.py
       mount: all
       schedule: 5,25,45 * * * *
       emails: onfailure
+      timeout: 3600
       retry: 1
   tabot:
     component_type: scheduled
     build:
       reuse_from: afd
     run:
-      command: env PYWIKIBOT_DIR=/data/project/baranbot python tabot.py
+      command: env PYWIKIBOT_DIR=/data/project/baranbot python start.py --name tabot
+        --switch https://meta.wikimedia.org/wiki/User:DreamRimmer_bot/Switch/tabot
+        tabot.py
       mount: all
       schedule: 20 * * * *
+      timeout: 3600
       retry: 1
   tacommons:
     component_type: scheduled
     build:
       reuse_from: afd
     run:
-      command: env PYWIKIBOT_DIR=/data/project/baranbot python tacommons.py
+      command: env PYWIKIBOT_DIR=/data/project/baranbot python start.py --name tacommons
+        --switch https://commons.wikimedia.org/wiki/User:DreamRimmer_bot/Switch/tacommons
+        tacommons.py
       mount: all
       schedule: 20 * * * *
+      timeout: 3600
       retry: 1
   taskstatus:
     component_type: scheduled
@@ -201,6 +245,7 @@ components:
       schedule: 20 */3 * * *
       emails: onfailure
       retry: 1
+      timeout: 21600
   logrotate:
     component_type: scheduled
     build:
@@ -211,3 +256,4 @@ components:
       schedule: 40 2 * * *
       emails: onfailure
       retry: 1
+      timeout: 21600

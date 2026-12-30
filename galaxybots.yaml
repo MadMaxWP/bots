@@ -31,41 +31,53 @@ components:
       repository: https://github.com/MadMaxWP/bots
       ref: build/galaxybots-python
     run:
-      command: env PYWIKIBOT_DIR=/data/project/galaxybots python afcreports.py
+      command: env PYWIKIBOT_DIR=/data/project/galaxybots python start.py --name afcreports
+        --switch https://en.wikipedia.org/wiki/User:DreamRimmer_bot_II/Switch/afcreports
+        afcreports.py
       mount: all
       schedule: 30 0,12 * * *
       emails: onfailure
       retry: 1
+      timeout: 21600
   dbreports:
     component_type: scheduled
     build:
       reuse_from: afcreports
     run:
-      command: env PYWIKIBOT_DIR=/data/project/galaxybots python dbreports.py
+      command: env PYWIKIBOT_DIR=/data/project/galaxybots python start.py --name dbreports
+        --switch https://en.wikipedia.org/wiki/User:DreamRimmer_bot_II/Switch/dbreports
+        dbreports.py
       mount: all
       schedule: 30 23 * * 0
       emails: onfailure
       retry: 1
+      timeout: 21600
   g13reports:
     component_type: scheduled
     build:
       reuse_from: afcreports
     run:
-      command: env PYWIKIBOT_DIR=/data/project/galaxybots python g13reports.py
+      command: env PYWIKIBOT_DIR=/data/project/galaxybots python start.py --name g13reports
+        --switch https://en.wikipedia.org/wiki/User:DreamRimmer_bot_II/Switch/g13reports
+        g13reports.py
       mount: all
       schedule: 22 * * * *
       emails: onfailure
+      timeout: 3600
       retry: 1
   prodsummary:
     component_type: scheduled
     build:
       reuse_from: afcreports
     run:
-      command: env PYWIKIBOT_DIR=/data/project/galaxybots python prodsummary.py
+      command: env PYWIKIBOT_DIR=/data/project/galaxybots python start.py --name prodsummary
+        --switch https://en.wikipedia.org/wiki/User:DreamRimmer_bot_II/Switch/prodsummary
+        prodsummary.py
       mount: all
       schedule: 20 */2 * * *
       emails: onfailure
       retry: 1
+      timeout: 21600
   taskstatus:
     component_type: scheduled
     build:
@@ -77,6 +89,7 @@ components:
       schedule: 20 */3 * * *
       emails: onfailure
       retry: 1
+      timeout: 21600
   logrotate:
     component_type: scheduled
     build:
@@ -87,3 +100,4 @@ components:
       schedule: 40 2 * * *
       emails: onfailure
       retry: 1
+      timeout: 21600

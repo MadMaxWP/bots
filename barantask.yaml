@@ -34,6 +34,7 @@ components:
       command: python taskstatus.py
       mount: all
       schedule: 20 */3 * * *
+      timeout: 21600
   logrotate:
     component_type: scheduled
     build:
@@ -42,12 +43,16 @@ components:
       command: python logrotate.py
       mount: all
       schedule: 40 2 * * *
+      timeout: 21600
   trwikisandbox:
     component_type: scheduled
     build:
       repository: https://github.com/MadMaxWP/bots
       ref: build/barantask-python
     run:
-      command: env PYWIKIBOT_DIR=/data/project/barantask python trwikisandbox.py
+      command: env PYWIKIBOT_DIR=/data/project/barantask python start.py --name trwikisandbox
+        --switch https://tr.wikipedia.org/wiki/User:DreamRimmer_bot_III/Switch/trwikisandbox
+        trwikisandbox.py
       mount: all
       schedule: 0 */6 * * *
+      timeout: 21600
