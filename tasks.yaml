@@ -1,0 +1,300 @@
+# DreamRimmer bot
+baranbot:
+  web:
+    enabled: true
+    about: This page.
+    code: shared/web
+    run: gunicorn --bind 0.0.0.0:8000 --workers 1 --threads 8 --timeout 60 app:app
+    port: 8000
+    publish: /
+    health_check_http: /healthz
+    cpu: "0.5"
+    memory: 512Mi
+
+  afd:
+    enabled: true
+    about: Updates the list of old deletion discussions and starts the page of each new day.
+    page: https://en.wikipedia.org/wiki/Wikipedia:Articles_for_deletion/Old
+    code: baranbot/python
+    run: python afd.py
+    schedule: "@hourly"
+    emails: onfailure
+    retry: 1
+
+  nppchart:
+    enabled: true
+    about: Updates the chart of unreviewed articles.
+    page: https://commons.wikimedia.org/wiki/Data:NPP.chart
+    code: baranbot/python
+    run: python nppchart.py
+    schedule: "30 1 * * *"
+    emails: onfailure
+    retry: 1
+
+  afcchart:
+    enabled: true
+    about: Updates the chart of unreviewed drafts.
+    page: https://commons.wikimedia.org/wiki/Data:AfC.chart
+    code: baranbot/python
+    run: python afcchart.py
+    schedule: "35 1 * * *"
+    emails: onfailure
+    retry: 1
+
+  discordrename:
+    enabled: true
+    about: Posts global renames on Discord.
+    code: baranbot/discordrename
+    run: python discordrename.py
+    mount: none
+    emails: onfailure
+
+  disrc:
+    enabled: true
+    about: Posts actions of stewards and global sysops on Discord.
+    code: baranbot/disrc
+    run: python gsdiscord.py
+    emails: onfailure
+
+  ew:
+    enabled: true
+    about: Lists pages with many reverts in the last hours.
+    page: https://en.wikipedia.org/wiki/User:DreamRimmer_bot/EW
+    code: baranbot/python
+    run: python ew.py
+    schedule: "*/15 * * * *"
+    emails: onfailure
+    retry: 1
+
+  globalrenamestats:
+    enabled: true
+    about: Updates the statistics of global renamers.
+    page: https://meta.wikimedia.org/wiki/Global_renamers/Stats
+    code: baranbot/python
+    run: python globalrenamestats.py
+    schedule: "30 1 * * *"
+    emails: onfailure
+    retry: 1
+
+  gsstats:
+    enabled: true
+    about: Updates the statistics of global sysops and stewards.
+    page: https://meta.wikimedia.org/wiki/User:Max/GlobalSysopStats
+    code: baranbot/python
+    run: python gsstats.py
+    schedule: "30 0 * * *"
+    emails: onfailure
+    retry: 1
+
+  gsuser-config:
+    enabled: true
+    about: Updates the rights history that gsstats uses.
+    page: https://meta.wikimedia.org/wiki/User:DreamRimmer_bot/GlobalSysopStats/user-config.json
+    code: baranbot/python
+    run: python gsuserconfig.py
+    schedule: "15 0 */2 * *"
+    emails: onfailure
+    retry: 1
+
+  metaadminstats:
+    enabled: true
+    about: Updates the statistics of Meta-Wiki admins.
+    page: https://meta.wikimedia.org/wiki/User:Max/AdminStats
+    code: baranbot/python
+    run: python metaadminstats.py
+    schedule: "0 */12 * * *"
+    emails: onfailure
+    retry: 1
+
+  metaadminstats2:
+    enabled: true
+    about: Updates the counts in the Adminstats template on Meta-Wiki.
+    page: https://meta.wikimedia.org/wiki/Template:Adminstats
+    code: baranbot/python
+    run: python metaadminstats2.py
+    schedule: "25 11 * * *"
+    emails: onfailure
+    retry: 1
+
+  nppdiscordrolebot:
+    enabled: true
+    about: Gives and removes the admin, NPP and AfC roles on Discord.
+    code: baranbot/nppdiscordrolebot
+    run: python nppdiscordrolebot.py
+
+  redirect-patroller:
+    enabled: true
+    about: Patrols redirects that are safe by simple rules.
+    page: https://en.wikipedia.org/wiki/User:DreamRimmer_bot/Redirects.json
+    code: baranbot/python
+    run: python redirectpatroller.py
+    schedule: "*/15 * * * *"
+    emails: onfailure
+    retry: 1
+
+  repeatgspage:
+    enabled: true
+    about: Lists pages that keep being created again on global sysop wikis.
+    page: https://meta.wikimedia.org/wiki/Global_sysops/Repeatedly_created_pages
+    code: baranbot/python
+    run: python repeatgspage.py
+    schedule: "35 0,12 * * *"
+    emails: onfailure
+    retry: 1
+
+  srparchive:
+    enabled: true
+    about: Archives closed requests for permissions.
+    page: https://meta.wikimedia.org/wiki/Steward_requests/Permissions
+    code: baranbot/python
+    run: python srparchive.py
+    schedule: "5,25,45 * * * *"
+    emails: onfailure
+    retry: 1
+
+  tabot:
+    enabled: true
+    about: Marks pages for translation on Meta-Wiki when their text has not changed.
+    code: baranbot/python
+    run: python tabot.py
+    schedule: "20 * * * *"
+    retry: 1
+
+  tacommons:
+    enabled: true
+    about: Marks pages for translation on Commons when their text has not changed.
+    code: baranbot/python
+    run: python tacommons.py
+    schedule: "20 * * * *"
+    retry: 1
+
+  taskstatus:
+    enabled: true
+    about: Sends the status of the jobs to maxtools.
+    code: shared/python
+    run: python taskstatus.py
+    schedule: "20 */3 * * *"
+    emails: onfailure
+    retry: 1
+
+  logrotate:
+    enabled: true
+    about: Keeps the log files small.
+    code: shared/python
+    run: python logrotate.py
+    schedule: "40 2 * * *"
+    emails: onfailure
+    retry: 1
+
+# DreamRimmer bot II
+galaxybots:
+  web:
+    enabled: true
+    about: This page.
+    code: shared/web
+    run: gunicorn --bind 0.0.0.0:8000 --workers 1 --threads 8 --timeout 60 app:app
+    port: 8000
+    publish: /
+    health_check_http: /healthz
+    cpu: "0.5"
+    memory: 512Mi
+
+  afcreports:
+    enabled: true
+    about: Updates the list of top AfC reviewers.
+    page: https://en.wikipedia.org/wiki/User:DreamRimmer_bot_II/Reports/Top_AfC_reviewers
+    code: galaxybots/python
+    run: python afcreports.py
+    schedule: "30 0,12 * * *"
+    emails: onfailure
+    retry: 1
+
+  dbreports:
+    enabled: true
+    about: Updates database reports.
+    page: https://en.wikipedia.org/wiki/Wikipedia:Database_reports
+    code: galaxybots/python
+    run: python dbreports.py
+    schedule: "30 23 * * 0"
+    emails: onfailure
+    retry: 1
+
+  g13reports:
+    enabled: true
+    about: Tags drafts that nobody has edited for six months and tells their creators.
+    page: https://en.wikipedia.org/wiki/User:DreamRimmer_bot_II/Reports/G13_eligible_drafts
+    code: galaxybots/python
+    run: python g13reports.py
+    schedule: "22 * * * *"
+    emails: onfailure
+    retry: 1
+
+  prodsummary:
+    enabled: true
+    about: Updates the list of articles with a proposed deletion tag.
+    page: https://en.wikipedia.org/wiki/User:DreamRimmer_bot_II/ProdSummary
+    code: galaxybots/python
+    run: python prodsummary.py
+    schedule: "20 */2 * * *"
+    emails: onfailure
+    retry: 1
+
+  taskstatus:
+    enabled: true
+    about: Sends the status of the jobs to maxtools.
+    code: shared/python
+    run: python taskstatus.py
+    schedule: "20 */3 * * *"
+    emails: onfailure
+    retry: 1
+
+  logrotate:
+    enabled: true
+    about: Keeps the log files small.
+    code: shared/python
+    run: python logrotate.py
+    schedule: "40 2 * * *"
+    emails: onfailure
+    retry: 1
+
+# DreamRimmer bot III
+barantask:
+  web:
+    enabled: true
+    about: This page.
+    code: shared/web
+    run: gunicorn --bind 0.0.0.0:8000 --workers 1 --threads 8 --timeout 60 app:app
+    port: 8000
+    publish: /
+    health_check_http: /healthz
+    cpu: "0.5"
+    memory: 512Mi
+
+  deploytest:
+    enabled: false
+    code: barantask/deploytest
+    run: python deploytest.py
+    schedule: "*/10 * * * *"
+    mount: none
+
+  taskstatus:
+    enabled: true
+    about: Sends the status of the jobs to maxtools.
+    code: shared/python
+    run: python taskstatus.py
+    schedule: "20 */3 * * *"
+
+  logrotate:
+    enabled: true
+    about: Keeps the log files small.
+    code: shared/python
+    run: python logrotate.py
+    schedule: "40 2 * * *"
+
+  trwikisandbox:
+    enabled: true
+    about: Cleans the sandbox of Turkish Wikipedia.
+    page: https://tr.wikipedia.org/wiki/Vikipedi:Deneme_tahtası
+    code: barantask/python
+    run: python trwikisandbox.py
+    schedule: "0 */6 * * *"
