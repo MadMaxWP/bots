@@ -30,4 +30,4 @@ It can take 5 minutes for a job to be deleted.
 
 Logs of a task: `toolforge jobs logs NAME`. The `logrotate` task keeps the older log files in the home of each tool small.
 
-Passwords are not here. They are in the envvars of each tool.
+Passwords are not here. They stay in each tool.
