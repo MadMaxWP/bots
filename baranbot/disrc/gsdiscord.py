@@ -23,7 +23,7 @@ wiki_logs = {"delete", "block", "protect", "merge", "import", "abusefilter", "mo
 meta_logs = {"rights", "gblblock", "globalauth", "gblrights", "renameuser", "gblrename"}
 
 http = requests.Session()
-http.headers["User-Agent"] = "gsdiscord (https://github.com/MadMaxWP/bots)"
+http.headers["User-Agent"] = "DreamRimmer bot (https://meta.wikimedia.org/wiki/User:Max)"
 
 colors = {
     "error": 0xD73333,

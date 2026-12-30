@@ -8,7 +8,7 @@ from requests_sse import EventSource
 
 webhook = os.environ['RENAME_WEBHOOK']
 stream_url = 'https://stream.wikimedia.org/v2/stream/mediawiki.recentchange'
-headers = {'User-Agent': 'discordrename (https://github.com/MadMaxWP/bots)'}
+headers = {'User-Agent': 'DreamRimmer bot (https://meta.wikimedia.org/wiki/User:Max)'}
 seen = set()
 
 with EventSource(stream_url, headers=headers) as stream:

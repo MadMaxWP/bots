@@ -20,7 +20,7 @@ npp_role_id = 420024524336136203
 log_channel_id = 1006064013198766131
 json_file = os.path.join(os.environ["TOOL_DATA_DIR"], "authenticated_users.json")
 exemptions_file = os.path.join(os.environ["TOOL_DATA_DIR"], "role_exemptions.json")
-user_agent = "nppdiscordrolebot (https://github.com/MadMaxWP/bots)"
+user_agent = "DreamRimmer bot (https://meta.wikimedia.org/wiki/User:Max)"
 
 intents = discord.Intents.default()
 intents.members = True

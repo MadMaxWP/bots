@@ -6,8 +6,9 @@ import requests
 
 site = pywikibot.Site('commons', 'commons')
 url = 'https://npptech.toolforge.org/npp/data.php?type=unreviewedArticles&period=365'
+headers = {'User-Agent': 'DreamRimmer bot (https://meta.wikimedia.org/wiki/User:Max)'}
 
-response = requests.get(url, timeout=60)
+response = requests.get(url, headers=headers, timeout=60)
 # stop here if the data is down, so the chart is not emptied
 response.raise_for_status()
 
