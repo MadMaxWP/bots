@@ -4,9 +4,9 @@ Code of [DreamRimmer bot](https://en.wikipedia.org/wiki/User:DreamRimmer_bot), [
 
 | Bot | Tool |
 |---|---|
-| DreamRimmer bot | baranbot |
-| DreamRimmer bot II | galaxybots |
-| DreamRimmer bot III | barantask |
+| DreamRimmer bot | [baranbot](https://baranbot.toolforge.org/) |
+| DreamRimmer bot II | [galaxybots](https://galaxybots.toolforge.org/) |
+| DreamRimmer bot III | [barantask](https://barantask.toolforge.org/) |
 
 All tasks are in `tasks.yaml`. A push to main puts the changes live.
 
@@ -24,6 +24,7 @@ baranbot:
 - No `schedule` means the task runs all the time.
 - `code` is the folder of the script. It needs `requirements.txt` for Python, `composer.json` for PHP or `package.json` for Node.js.
 - Tasks can share a folder. A task that runs all the time is better in its own folder, or it restarts with every change there.
+- `about` and `page` are for the homepage of the tool: what the task does and the page it updates.
 - Optional: `memory`, `cpu`, `timeout`, `retry`, `emails`, `replicas`, `mount`.
 
 It can take 10 minutes for a job to be deleted.

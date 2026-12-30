@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">
+<style>
+g { fill: none; stroke: #202122; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.solid { fill: #202122; stroke: none; }
+@media (prefers-color-scheme: dark) { g { stroke: #eaecf0; } .solid { fill: #eaecf0; } }
+</style>
+<g>
+<path d="M7 14h26v20H7zM20 14V7M2.5 21v6M37.5 21v6M15 28.5h10"/>
+<circle class="solid" cx="20" cy="6" r="3"/>
+<circle class="solid" cx="14.5" cy="21.5" r="2.3"/>
+<circle class="solid" cx="25.5" cy="21.5" r="2.3"/>
+</g>
+</svg>

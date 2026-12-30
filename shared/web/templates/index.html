@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ data.name }}</title>
+<link rel="icon" type="image/svg+xml" href="/static/logo.svg?{{ version }}">
+<link rel="stylesheet" href="{{ assets.tokens }}">
+<link rel="stylesheet" href="{{ assets.dark }}" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="{{ assets.codex_css }}">
+<link rel="stylesheet" href="/static/app.css?{{ version }}">
+<script type="importmap" nonce="{{ nonce }}">
+{"imports": {"vue": {{ assets.vue|tojson }}, "@wikimedia/codex": {{ assets.codex|tojson }}, "@wikimedia/codex-icons": {{ assets.icons|tojson }}}}
+</script>
+</head>
+<body>
+<div id="app" data-bot="{{ data|tojson|forceescape }}"><div class="boot"><div class="cdx-progress-indicator"><div class="cdx-progress-indicator__indicator"><progress class="cdx-progress-indicator__indicator__progress" aria-label="Loading"></progress></div></div></div></div>
+<noscript><p class="boot">This page needs JavaScript.</p></noscript>
+<script type="module" src="/static/main.js?{{ version }}"></script>
+<script nonce="{{ nonce }}">
+setTimeout(function () {
+  var boot = document.querySelector('#app > .boot');
+  if (boot) boot.textContent = 'The page could not be loaded. Please reload, or try another browser.';
+}, 15000);
+</script>
+</body>
+</html>
