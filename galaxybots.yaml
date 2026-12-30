@@ -7,9 +7,70 @@ components:
       repository: https://github.com/MadMaxWP/bots
       ref: build/cleaner
     run:
-      command: python cleaner.py afcreports dbreports g13reports logrotate prodsummary
-        taskstatus
+      command: python cleaner.py
       schedule: '*/5 * * * *'
       mount: all
       timeout: 240
       emails: none
+  afcreports:
+    component_type: scheduled
+    build:
+      repository: https://github.com/MadMaxWP/bots
+      ref: build/galaxybots-python
+    run:
+      command: env PYWIKIBOT_DIR=/data/project/galaxybots python afcreports.py
+      mount: all
+      schedule: 30 0,12 * * *
+      emails: onfailure
+      retry: 1
+  dbreports:
+    component_type: scheduled
+    build:
+      reuse_from: afcreports
+    run:
+      command: env PYWIKIBOT_DIR=/data/project/galaxybots python dbreports.py
+      mount: all
+      schedule: 30 23 * * 0
+      emails: onfailure
+      retry: 1
+  g13reports:
+    component_type: scheduled
+    build:
+      reuse_from: afcreports
+    run:
+      command: env PYWIKIBOT_DIR=/data/project/galaxybots python g13reports.py
+      mount: all
+      schedule: 22 * * * *
+      emails: onfailure
+      retry: 1
+  prodsummary:
+    component_type: scheduled
+    build:
+      reuse_from: afcreports
+    run:
+      command: env PYWIKIBOT_DIR=/data/project/galaxybots python prodsummary.py
+      mount: all
+      schedule: 20 */2 * * *
+      emails: onfailure
+      retry: 1
+  taskstatus:
+    component_type: scheduled
+    build:
+      repository: https://github.com/MadMaxWP/bots
+      ref: build/shared-python
+    run:
+      command: python taskstatus.py
+      mount: all
+      schedule: 20 */3 * * *
+      emails: onfailure
+      retry: 1
+  logrotate:
+    component_type: scheduled
+    build:
+      reuse_from: taskstatus
+    run:
+      command: python logrotate.py
+      mount: all
+      schedule: 40 2 * * *
+      emails: onfailure
+      retry: 1
