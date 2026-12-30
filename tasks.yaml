@@ -24,14 +24,6 @@ baranbot:
     emails: onfailure
     retry: 1
 
-  deorphanfiles:
-    enabled: false
-    code: baranbot/python
-    run: python deorphanfiles.py
-    schedule: "35 8 * * 2"
-    emails: onfailure
-    retry: 1
-
   discordrename:
     enabled: true
     code: baranbot/discordrename
