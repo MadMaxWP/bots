@@ -22,12 +22,19 @@ baranbot:
 
   discordrename:
     enabled: false
+    code: baranbot/discordrename
+    run: python discordrename.py
+    mount: none
 
   disrc:
     enabled: false
+    code: baranbot/disrc
+    run: python disrc.py
 
   ew:
     enabled: false
+    code: baranbot/python
+    run: python ew.py
     schedule: "*/15 * * * *"
 
   globalrenamestats:
@@ -36,6 +43,8 @@ baranbot:
 
   gsstats:
     enabled: false
+    code: baranbot/python
+    run: python gsstats.py
     schedule: "30 0 * * *"
 
   gsuser-config:
@@ -44,18 +53,20 @@ baranbot:
 
   metaadminstats:
     enabled: false
+    code: baranbot/python
+    run: python metaadminstats.py
     schedule: "0 */12 * * *"
 
   metaadminstats2:
     enabled: false
+    code: baranbot/python
+    run: python metaadminstats2.py
     schedule: "25 11 * * *"
 
   nppdiscordrolebot:
     enabled: false
-
-  orphanfiles:
-    enabled: false
-    schedule: "30 4 * * 1"
+    code: baranbot/nppdiscordrolebot
+    run: python nppdiscordrolebot.py
 
   redirect-patroller:
     enabled: false
@@ -63,6 +74,8 @@ baranbot:
 
   repeatgspage:
     enabled: false
+    code: baranbot/python
+    run: python repeatgspage.py
     schedule: "35 0,12 * * *"
 
   srparchive:
@@ -71,10 +84,14 @@ baranbot:
 
   tabot:
     enabled: false
+    code: baranbot/python
+    run: python tabot.py
     schedule: "20 * * * *"
 
   tacommons:
     enabled: false
+    code: baranbot/python
+    run: python tacommons.py
     schedule: "20 * * * *"
 
   taskstatus:
