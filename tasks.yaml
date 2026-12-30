@@ -15,6 +15,7 @@ baranbot:
     enabled: true
     about: Updates the list of old deletion discussions and starts the page of each new day.
     page: https://en.wikipedia.org/wiki/Wikipedia:Articles_for_deletion/Old
+    switch: https://en.wikipedia.org/wiki/User:DreamRimmer_bot/Switch/afd
     code: baranbot/python
     run: python afd.py
     schedule: "@hourly"
@@ -26,6 +27,7 @@ baranbot:
     enabled: true
     about: Updates the chart of unreviewed articles.
     page: https://commons.wikimedia.org/wiki/Data:NPP.chart
+    switch: https://commons.wikimedia.org/wiki/User:DreamRimmer_bot/Switch/nppchart
     code: baranbot/python
     run: python nppchart.py
     schedule: "30 1 * * *"
@@ -36,6 +38,7 @@ baranbot:
     enabled: true
     about: Updates the chart of unreviewed drafts.
     page: https://commons.wikimedia.org/wiki/Data:AfC.chart
+    switch: https://commons.wikimedia.org/wiki/User:DreamRimmer_bot/Switch/afcchart
     code: baranbot/python
     run: python afcchart.py
     schedule: "35 1 * * *"
@@ -45,6 +48,7 @@ baranbot:
   discordrename:
     enabled: true
     about: Posts global renames on Discord.
+    switch: https://meta.wikimedia.org/wiki/User:DreamRimmer_bot/Switch/discordrename
     code: baranbot/discordrename
     run: python discordrename.py
     mount: none
@@ -53,6 +57,7 @@ baranbot:
   disrc:
     enabled: true
     about: Posts actions of stewards and global sysops on Discord.
+    switch: https://meta.wikimedia.org/wiki/User:DreamRimmer_bot/Switch/disrc
     code: baranbot/disrc
     run: python gsdiscord.py
     emails: onfailure
@@ -61,6 +66,7 @@ baranbot:
     enabled: true
     about: Lists pages with many reverts in the last hours.
     page: https://en.wikipedia.org/wiki/User:DreamRimmer_bot/EW
+    switch: https://en.wikipedia.org/wiki/User:DreamRimmer_bot/Switch/ew
     code: baranbot/python
     run: python ew.py
     schedule: "*/15 * * * *"
@@ -72,6 +78,7 @@ baranbot:
     enabled: true
     about: Updates the statistics of global renamers.
     page: https://meta.wikimedia.org/wiki/Global_renamers/Stats
+    switch: https://meta.wikimedia.org/wiki/User:DreamRimmer_bot/Switch/globalrenamestats
     code: baranbot/python
     run: python globalrenamestats.py
     schedule: "30 1 * * *"
@@ -82,6 +89,7 @@ baranbot:
     enabled: true
     about: Updates the statistics of global sysops and stewards.
     page: https://meta.wikimedia.org/wiki/User:Max/GlobalSysopStats
+    switch: https://meta.wikimedia.org/wiki/User:DreamRimmer_bot/Switch/gsstats
     code: baranbot/python
     run: python gsstats.py
     schedule: "30 0 * * *"
@@ -92,6 +100,7 @@ baranbot:
     enabled: true
     about: Updates the rights history that gsstats uses.
     page: https://meta.wikimedia.org/wiki/User:DreamRimmer_bot/GlobalSysopStats/user-config.json
+    switch: https://meta.wikimedia.org/wiki/User:DreamRimmer_bot/Switch/gsuser-config
     code: baranbot/python
     run: python gsuserconfig.py
     schedule: "15 0 */2 * *"
@@ -102,6 +111,7 @@ baranbot:
     enabled: true
     about: Updates the statistics of Meta-Wiki admins.
     page: https://meta.wikimedia.org/wiki/User:Max/AdminStats
+    switch: https://meta.wikimedia.org/wiki/User:DreamRimmer_bot/Switch/metaadminstats
     code: baranbot/python
     run: python metaadminstats.py
     schedule: "0 */12 * * *"
@@ -112,6 +122,7 @@ baranbot:
     enabled: true
     about: Updates the counts in the Adminstats template on Meta-Wiki.
     page: https://meta.wikimedia.org/wiki/Template:Adminstats
+    switch: https://meta.wikimedia.org/wiki/User:DreamRimmer_bot/Switch/metaadminstats2
     code: baranbot/python
     run: python metaadminstats2.py
     schedule: "25 11 * * *"
@@ -121,6 +132,7 @@ baranbot:
   nppdiscordrolebot:
     enabled: true
     about: Gives and removes the admin, NPP and AfC roles on Discord.
+    switch: https://en.wikipedia.org/wiki/User:DreamRimmer_bot/Switch/nppdiscordrolebot
     code: baranbot/nppdiscordrolebot
     run: python nppdiscordrolebot.py
 
@@ -128,6 +140,7 @@ baranbot:
     enabled: true
     about: Patrols redirects that are safe by simple rules.
     page: https://en.wikipedia.org/wiki/User:DreamRimmer_bot/Redirects.json
+    switch: https://en.wikipedia.org/wiki/User:DreamRimmer_bot/Switch/redirect-patroller
     code: baranbot/python
     run: python redirectpatroller.py
     schedule: "*/15 * * * *"
@@ -139,6 +152,7 @@ baranbot:
     enabled: true
     about: Lists pages that keep being created again on global sysop wikis.
     page: https://meta.wikimedia.org/wiki/Global_sysops/Repeatedly_created_pages
+    switch: https://meta.wikimedia.org/wiki/User:DreamRimmer_bot/Switch/repeatgspage
     code: baranbot/python
     run: python repeatgspage.py
     schedule: "35 0,12 * * *"
@@ -149,6 +163,7 @@ baranbot:
     enabled: true
     about: Archives closed requests for permissions.
     page: https://meta.wikimedia.org/wiki/Steward_requests/Permissions
+    switch: https://meta.wikimedia.org/wiki/User:DreamRimmer_bot/Switch/srparchive
     code: baranbot/python
     run: python srparchive.py
     schedule: "5,25,45 * * * *"
@@ -159,6 +174,7 @@ baranbot:
   tabot:
     enabled: true
     about: Marks pages for translation on Meta-Wiki when their text has not changed.
+    switch: https://meta.wikimedia.org/wiki/User:DreamRimmer_bot/Switch/tabot
     code: baranbot/python
     run: python tabot.py
     schedule: "20 * * * *"
@@ -168,6 +184,7 @@ baranbot:
   tacommons:
     enabled: true
     about: Marks pages for translation on Commons when their text has not changed.
+    switch: https://commons.wikimedia.org/wiki/User:DreamRimmer_bot/Switch/tacommons
     code: baranbot/python
     run: python tacommons.py
     schedule: "20 * * * *"
@@ -209,6 +226,7 @@ galaxybots:
     enabled: true
     about: Updates the list of top AfC reviewers.
     page: https://en.wikipedia.org/wiki/User:DreamRimmer_bot_II/Reports/Top_AfC_reviewers
+    switch: https://en.wikipedia.org/wiki/User:DreamRimmer_bot_II/Switch/afcreports
     code: galaxybots/python
     run: python afcreports.py
     schedule: "30 0,12 * * *"
@@ -219,6 +237,7 @@ galaxybots:
     enabled: true
     about: Updates database reports.
     page: https://en.wikipedia.org/wiki/Wikipedia:Database_reports
+    switch: https://en.wikipedia.org/wiki/User:DreamRimmer_bot_II/Switch/dbreports
     code: galaxybots/python
     run: python dbreports.py
     schedule: "30 23 * * 0"
@@ -229,6 +248,7 @@ galaxybots:
     enabled: true
     about: Tags drafts that nobody has edited for six months and tells their creators.
     page: https://en.wikipedia.org/wiki/User:DreamRimmer_bot_II/Reports/G13_eligible_drafts
+    switch: https://en.wikipedia.org/wiki/User:DreamRimmer_bot_II/Switch/g13reports
     code: galaxybots/python
     run: python g13reports.py
     schedule: "22 * * * *"
@@ -240,6 +260,7 @@ galaxybots:
     enabled: true
     about: Updates the list of articles with a proposed deletion tag.
     page: https://en.wikipedia.org/wiki/User:DreamRimmer_bot_II/ProdSummary
+    switch: https://en.wikipedia.org/wiki/User:DreamRimmer_bot_II/Switch/prodsummary
     code: galaxybots/python
     run: python prodsummary.py
     schedule: "20 */2 * * *"
@@ -302,6 +323,7 @@ barantask:
     enabled: true
     about: Cleans the sandbox of Turkish Wikipedia.
     page: https://tr.wikipedia.org/wiki/Vikipedi:Deneme_tahtası
+    switch: https://tr.wikipedia.org/wiki/User:DreamRimmer_bot_III/Switch/trwikisandbox
     code: barantask/python
     run: python trwikisandbox.py
     schedule: "0 */6 * * *"

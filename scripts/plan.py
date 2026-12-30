@@ -8,7 +8,7 @@ name_rule = re.compile(r'[a-z0-9]([-a-z0-9]*[a-z0-9])?([.][a-z0-9]([-a-z0-9]*[a-
 languages = {'requirements.txt': 'python', 'composer.json': 'php', 'package.json': 'node'}
 allowed = {
     'enabled', 'about', 'page', 'code', 'run', 'schedule', 'mount', 'memory', 'cpu', 'emails', 'timeout', 'retry',
-    'replicas', 'port', 'publish', 'health_check_http', 'edits', 'logs',
+    'replicas', 'port', 'publish', 'health_check_http', 'edits', 'logs', 'switch',
 }
 only_scheduled = {'timeout', 'retry'}
 only_continuous = {'replicas', 'port', 'publish', 'health_check_http'}
@@ -46,7 +46,14 @@ def check_task(tool, name, task, base):
     if not str(task.get('page', 'https://')).startswith('https://'):
         raise BadTasks(f'{where}: page must be a full link')
     check_code(where, task['code'], base)
+    if 'switch' in task:
+        if not re.fullmatch(r'https://[a-z0-9.-]+/wiki/[^\s\'"]+', str(task['switch'])):
+            raise BadTasks(f'{where}: switch must be the full link of a page')
+        if not task['run'].startswith('python '):
+            raise BadTasks(f'{where}: switch only works for python')
     if 'edits' in task:
+        if 'schedule' not in task:
+            raise BadTasks(f'{where}: edits needs a schedule')
         if type(task['edits']) is not int or task['edits'] < 1:
             raise BadTasks(f'{where}: edits must be a number')
         if not task['run'].startswith('python ') or not uses_pywikibot(base / task['code']) or task.get('mount', 'all') != 'all':
@@ -91,6 +98,11 @@ def codes(tools):
     return sorted(used)
 
 
+# tasks that go through start.py
+def starter(task):
+    return 'switch' in task or 'edits' in task
+
+
 def uses_pywikibot(folder):
     file = folder / 'requirements.txt'
     return file.exists() and 'pywikibot' in file.read_text().lower()
@@ -121,8 +133,15 @@ def config(tool, tasks, known, repo, base=root):
             build = {'repository': f'https://github.com/{repo}', 'ref': branch(task['code'])}
             builders[task['code']] = name
         run = {'command': task['run'], 'mount': task.get('mount', 'all')}
-        if 'edits' in task:
-            run['command'] = f'python limit.py {name} {task["edits"]} {task["run"].removeprefix("python ")}'
+        if starter(task):
+            extra = ''
+            if 'switch' in task:
+                extra += f' --switch {task["switch"]}'
+            if 'edits' in task:
+                extra += f' --edits {task["edits"]}'
+            if 'schedule' not in task:
+                extra += ' --always'
+            run['command'] = f'python start.py --name {name}{extra} {task["run"].removeprefix("python ")}'
         # the login stays in user-config.py in the tool's home
         if run['mount'] == 'all' and uses_pywikibot(base / task['code']):
             run['command'] = f'env PYWIKIBOT_DIR=/data/project/{tool} {run["command"]}'

@@ -56,7 +56,7 @@ const JobTable = {
 <cdx-table :caption="caption" hide-caption :columns="columns" :data="jobs">
   <template #item-name="{ row }">
     <a v-if="row.code" class="job" :href="row.code">{{ row.name }}</a><span v-else class="job">{{ row.name }}</span>
-    <div v-if="row.about" class="small">{{ row.about }} <a v-if="row.page" :href="row.page">Page</a></div>
+    <div v-if="row.about" class="small">{{ row.about }} <a v-if="row.page" :href="row.page">Page</a><template v-if="row.page && row.switch">, </template><a v-if="row.switch" :href="row.switch">Switch</a></div>
     <div v-if="phone" class="small">{{ words(row.schedule) }}</div>
   </template>
   <template #item-schedule="{ item }"><span :title="item">{{ words(item) }}</span></template>

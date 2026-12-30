@@ -12,6 +12,7 @@
     enabled: true
     about: What it does, for the homepage.
     page: https://en.wikipedia.org/wiki/Page_it_updates
+    switch: https://en.wikipedia.org/wiki/User:DreamRimmer_bot/Switch/mytask
     code: baranbot/python
     run: python mytask.py
     schedule: "20 * * * *"
@@ -27,6 +28,8 @@
 ## Stop or remove a task
 
 Set `enabled: false`, or delete it from `tasks.yaml`. The job goes away in about 10 minutes.
+
+On-wiki, anyone can stop a task by writing `false` on its `switch` page. The task runs if the page doesn't exist, is empty or says `true`.
 
 ## Run by hand
 

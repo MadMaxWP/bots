@@ -52,8 +52,8 @@ def main():
         # the homepage shows the tasks
         if code == 'shared/web':
             extra['tasks.yaml'] = (plan.root / 'tasks.yaml').read_text()
-        if any(task.get('code') == code and 'edits' in task for tasks in tools.values() for task in tasks.values()):
-            extra['limit.py'] = (plan.root / 'scripts/limit.py').read_text()
+        if any(task.get('code') == code and plan.starter(task) for tasks in tools.values() for task in tasks.values()):
+            extra['start.py'] = (plan.root / 'scripts/start.py').read_text()
         push(plan.branch(code), message, extra, f'HEAD:{code}')
 
     known = {}

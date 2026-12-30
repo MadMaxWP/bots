@@ -1,12 +1,7 @@
-import sys
-
 import pywikibot
 import toolforge
 
 site = pywikibot.Site('meta', 'meta')
-
-if not pywikibot.Page(site, 'User:Max/AdminstatsSwitch').exists():
-    sys.exit()
 
 # no action means all actions of that log
 fields = {

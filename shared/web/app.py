@@ -147,6 +147,7 @@ def make_row(name, job):
         'name': name,
         'about': task.get('about', 'Deletes the jobs of removed tasks.' if name == 'cleaner' else ''),
         'page': task.get('page', ''),
+        'switch': task.get('switch', ''),
         'code': f'{source}/tree/main/{code}/{script}'.rstrip('/') if code else '',
         'own': bool(task) and not code.startswith('shared/'),
         'schedule': (job or {}).get('schedule') or task.get('schedule', ''),
