@@ -26,11 +26,9 @@ with toolforge.connect('meta') as db, db.cursor() as cursor:
 query = """
     SELECT REPLACE(log_title, '_', ' '), COUNT(DISTINCT log_timestamp) AS deletions, MAX(log_timestamp) AS last
     FROM logging
-    JOIN recentchanges ON rc_title = log_title AND rc_namespace = log_namespace
     LEFT JOIN protected_titles ON pt_title = log_title AND pt_namespace = log_namespace
     WHERE log_type = 'delete' AND log_action = 'delete' AND log_namespace = 0
     AND log_timestamp > DATE_FORMAT(NOW() - INTERVAL 30 DAY, '%Y%m%d%H%i%s')
-    AND rc_timestamp > DATE_FORMAT(NOW() - INTERVAL 30 DAY, '%Y%m%d%H%i%s')
     AND pt_title IS NULL
     GROUP BY log_title
     HAVING deletions >= 3 AND last > DATE_FORMAT(NOW() - INTERVAL 72 HOUR, '%Y%m%d%H%i%s')
