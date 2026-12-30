@@ -26,7 +26,7 @@ baranbot:
 - Tasks can share a folder. A task that runs all the time is better in its own folder, or it restarts with every change there.
 - Optional: `memory`, `cpu`, `timeout`, `retry`, `emails`, `replicas`, `mount`.
 
-It can take 5 minutes for a job to be deleted.
+It can take 10 minutes for a job to be deleted.
 
 Logs of a task: `toolforge jobs logs NAME`. The `logrotate` task keeps the older log files in the home of each tool small.
 
