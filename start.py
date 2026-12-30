@@ -1,7 +1,8 @@
 """Starts a task, unless its switch page says false.
 
-Without a page, or when it's empty or says true, the task runs. With --edits it also stops
-after that many edits, for bot trials. The count stays in the home of the tool.
+Without a page, or when it's empty or says true, the task runs. For bot trials,
+--edits stops it after that many edits and --days that many days after its first run.
+The count and the start stay in the home of the tool.
 """
 import argparse
 import json
@@ -20,6 +21,7 @@ parser = argparse.ArgumentParser()
 parser.add_argument('--name')
 parser.add_argument('--switch')
 parser.add_argument('--edits', type=int)
+parser.add_argument('--days', type=int)
 parser.add_argument('--always', action='store_true')
 parser.add_argument('script', nargs=argparse.REMAINDER)
 options = parser.parse_args()
@@ -108,6 +110,14 @@ def counted(request):
 if options.edits and done >= options.edits:
     print(f'{options.name}: {done} edits done, the limit is {options.edits}')
     sys.exit()
+if options.days:
+    first = file.with_name(f'{options.name}.start')
+    if not first.exists():
+        first.parent.mkdir(exist_ok=True)
+        first.write_text(str(int(time.time())))
+    if time.time() - int(first.read_text()) >= options.days * 86400:
+        print(f'{options.name}: the trial of {options.days} days is over')
+        sys.exit()
 sys.argv = options.script
 if not options.always:
     try:
