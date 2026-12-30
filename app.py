@@ -1,8 +1,10 @@
 import hashlib
 import os
+import re
 import secrets
 import threading
 import time
+from datetime import date, timedelta
 from pathlib import Path
 
 import requests
@@ -18,14 +20,20 @@ tool = home.name
 source = 'https://github.com/MadMaxWP/bots'
 maxtools = 'https://maxtools.toolforge.org'
 
+# False hides the logs on all homepages. for one bot change its 'logs' below,
+# for one task add logs: false in tasks.yaml
+show_logs = True
+
 bots = {
     'baranbot': {
         'name': 'DreamRimmer bot',
+        'logs': True,
         'wikis': {'English Wikipedia': 'en.wikipedia.org', 'Meta-Wiki': 'meta.wikimedia.org'},
         'moved': [('Anti-vandalism statistics', '', f'{maxtools}/tools/avs/')],
     },
     'galaxybots': {
         'name': 'DreamRimmer bot II',
+        'logs': True,
         'wikis': {'English Wikipedia': 'en.wikipedia.org'},
         'moved': [
             ('G13 eligible drafts', 'g13reports', f'{maxtools}/reports/g13/'),
@@ -34,6 +42,7 @@ bots = {
     },
     'barantask': {
         'name': 'DreamRimmer bot III',
+        'logs': True,
         'wikis': {'Turkish Wikipedia': 'tr.wikipedia.org'},
         'moved': [],
     },
@@ -63,31 +72,70 @@ app = Flask(__name__)
 version = hashlib.sha1(b''.join(path.read_bytes() for path in sorted((folder / 'static').iterdir()))).hexdigest()[:10]
 lock = threading.Lock()
 last = {'at': 0, 'jobs': None}
+log_lock = threading.Lock()
+saved_logs = {}
+
+# passwords and tokens of the tool, never shown in logs
+hidden = sorted(
+    (value for name, value in os.environ.items() if len(value) > 5 and re.search('TOKEN|KEY|PASSWORD|SECRET|WEBHOOK|_USER$', name)),
+    key=len, reverse=True,
+)
+secret_like = re.compile(
+    r'https?://[^\s/]*discord(?:app)?\.com/api/(?:v\d+/)?webhooks/\S+'
+    r'|(?i:(?:token|password|passwd|secret|api_?key|authorization|cookie)[\'"]?\s*[=:]\s*)\S.*'
+    r'|\b[0-9a-f]{32,}\b'
+)
 
 
-def load_jobs():
+def ask(path, **params):
     response = requests.get(
-        os.environ.get('JOBS_API', 'https://api.svc.tools.eqiad1.wikimedia.cloud:30003') + f'/jobs/v1/tool/{tool}/jobs',
-        params={'include_unset': 'true'},
+        os.environ.get('JOBS_API', 'https://api.svc.tools.eqiad1.wikimedia.cloud:30003') + path,
+        params=params,
         cert=(str(home / '.toolskube/client.crt'), str(home / '.toolskube/client.key')),
         verify=False,
         timeout=20,
     )
     response.raise_for_status()
-    return {job['name']: job for job in response.json()['jobs']}
+    return response.json()
+
+
+def load_jobs():
+    return {job['name']: job for job in ask(f'/jobs/v1/tool/{tool}/jobs', include_unset='true')['jobs']}
+
+
+def clean(text):
+    for value in hidden:
+        text = text.replace(value, '***')
+    return secret_like.sub('***', text)[:1000]
+
+
+# last 100 lines of a job, dbreports runs only once a week
+def load_logs(name):
+    since = (date.today() - timedelta(days=14)).isoformat()
+    found = ask(f'/logs/v1/tool/{tool}/job/{name}/logs', lines=100, direction='newest_first', since=since)
+    return [{'at': line['datetime'], 'text': clean(line['message'])} for line in reversed(found['data']['logs'][:100])]
 
 
 # asks toolforge once a minute at most, however many people have the page open
 def live_jobs():
-    with lock:
-        if time.time() - last['at'] > 60:
-            last['at'] = time.time()
-            try:
-                last['jobs'] = load_jobs()
-            except (requests.RequestException, OSError, ValueError, KeyError) as error:
-                app.logger.warning('could not load the jobs: %s', error)
-                last['jobs'] = None
+    # someone else is already asking, use what we have
+    if not lock.acquire(blocking=False):
         return last['at'], last['jobs']
+    try:
+        if time.time() - last['at'] > 60:
+            try:
+                jobs = load_jobs()
+            except (requests.RequestException, OSError, ValueError, KeyError, TypeError) as error:
+                app.logger.warning('could not load the jobs: %s', error)
+                jobs = None
+            last.update(at=time.time(), jobs=jobs)
+        return last['at'], last['jobs']
+    finally:
+        lock.release()
+
+
+def has_logs(name):
+    return show_logs and bot['logs'] and tasks.get(name, {}).get('logs', True)
 
 
 def make_row(name, job):
@@ -99,10 +147,12 @@ def make_row(name, job):
         'name': name,
         'about': task.get('about', 'Deletes the jobs of removed tasks.' if name == 'cleaner' else ''),
         'page': task.get('page', ''),
+        'switch': task.get('switch', ''),
         'code': f'{source}/tree/main/{code}/{script}'.rstrip('/') if code else '',
         'own': bool(task) and not code.startswith('shared/'),
         'schedule': (job or {}).get('schedule') or task.get('schedule', ''),
         'status': status.get('short') or '',
+        'logs': has_logs(name),
         'last': status.get('previous_schedule'),
         'next': status.get('next_schedule'),
     }
@@ -124,8 +174,34 @@ def index():
 @app.get('/api/jobs')
 def jobs():
     checked, found = live_jobs()
+    if not checked:
+        return jsonify(error='Busy, please try again.'), 503
     names = [*tasks, *sorted(set(found or {}) - set(tasks))]
     return jsonify(checked=int(checked), live=found is not None, jobs=[make_row(name, (found or {}).get(name)) for name in names])
+
+
+@app.get('/api/logs/<name>')
+def logs(name):
+    if not has_logs(name) or (name not in tasks and name not in (live_jobs()[1] or {})):
+        abort(404)
+    at, lines = saved_logs.get(name, (0, None))
+    if time.time() - at > 30:
+        # one at a time, so many visitors can't block the page. the browser asks again
+        if not log_lock.acquire(blocking=False):
+            return jsonify(error='Busy, please try again.'), 503
+        try:
+            at, lines = saved_logs.get(name, (0, None))
+            if time.time() - at > 30:
+                lines = load_logs(name)
+        except (requests.RequestException, OSError, ValueError, KeyError, TypeError) as error:
+            app.logger.warning('could not load the logs of %s: %s', name, error)
+            lines = [] if getattr(getattr(error, 'response', None), 'status_code', None) == 404 else None
+        finally:
+            log_lock.release()
+        saved_logs[name] = (time.time(), lines)
+    if lines is None:
+        return jsonify(error='Toolforge did not answer.'), 502
+    return jsonify(lines=lines)
 
 
 @app.get('/healthz')
