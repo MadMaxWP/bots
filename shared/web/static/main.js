@@ -1,5 +1,5 @@
-import { computed, createApp, ref } from 'vue';
-import { CdxMessage, CdxProgressIndicator, CdxTable } from '@wikimedia/codex';
+import { computed, createApp, nextTick, ref } from 'vue';
+import { CdxButton, CdxDialog, CdxMessage, CdxProgressIndicator, CdxTable } from '@wikimedia/codex';
 
 const bot = JSON.parse(document.getElementById('app').dataset.bot);
 const page = bot.name.replaceAll(' ', '_');
@@ -39,12 +39,13 @@ small.addEventListener('change', () => { phone.value = small.matches; });
 
 const JobTable = {
   props: { jobs: Array, caption: String },
-  components: { CdxTable },
+  emits: ['logs'],
+  components: { CdxButton, CdxTable },
   setup() {
     // on phones the schedule goes under the name
     const columns = computed(() => [
       { id: 'name', label: 'Job' }, ...(phone.value ? [] : [{ id: 'schedule', label: 'Runs' }]), { id: 'last', label: 'Last run' },
-      ...(phone.value ? [] : [{ id: 'next', label: 'Next run' }]), { id: 'status', label: 'Status' }
+      ...(phone.value ? [] : [{ id: 'next', label: 'Next run' }]), { id: 'status', label: 'Status' }, { id: 'logs', label: 'Logs' }
     ]);
     // toolforge says pending for a job that waits for its next run
     const status = row => (row.schedule && row.status === 'pending' ? 'Waiting' : row.status.charAt(0).toUpperCase() + row.status.slice(1));
@@ -61,18 +62,42 @@ const JobTable = {
   <template #item-last="{ item }"><span :class="{ nw: !phone }">{{ show(item) }}</span></template>
   <template #item-next="{ item }"><span class="nw">{{ show(item) }}</span></template>
   <template #item-status="{ row }"><span class="nw" :class="{ bad: row.status === 'failed' }">{{ status(row) }}</span></template>
+  <template #item-logs="{ row }"><cdx-button size="small" :aria-label="'Logs of ' + row.name" @click="$emit('logs', row.name)">Show</cdx-button></template>
 </cdx-table>`
 };
 
+const LogDialog = {
+  props: { name: String },
+  emits: ['close'],
+  components: { CdxDialog, CdxMessage, CdxProgressIndicator },
+  setup(props) {
+    const lines = ref(null), error = ref(''), end = ref(null);
+    const stamp = at => new Date(at).toISOString().slice(0, 19).replace('T', ' ');
+    fetch('/api/logs/' + encodeURIComponent(props.name)).then(r => (r.ok ? r.json() : Promise.reject())).then(async found => {
+      lines.value = found.lines;
+      await nextTick();
+      end.value?.scrollIntoView({ block: 'end' });
+    }).catch(() => { error.value = 'The logs could not be loaded. Please try again later.'; });
+    return { end, error, lines, stamp };
+  },
+  template: `
+<cdx-dialog class="logs" open :title="'Logs of ' + name" subtitle="Last 100 lines, times are in UTC" use-close-button @update:open="$emit('close')">
+  <cdx-message v-if="error" type="error">{{ error }}</cdx-message>
+  <div v-else-if="!lines" class="loading"><cdx-progress-indicator>Loading logs</cdx-progress-indicator></div>
+  <p v-else-if="!lines.length">Nothing in the last two weeks.</p>
+  <pre v-else><template v-for="(line, i) in lines" :key="i"><span class="time">{{ stamp(line.at) }}</span> {{ line.text }}{{ '\\n' }}</template><span ref="end"></span></pre>
+</cdx-dialog>`
+};
+
 const App = {
-  components: { CdxMessage, CdxProgressIndicator, JobTable },
+  components: { LogDialog, CdxMessage, CdxProgressIndicator, JobTable },
   setup() {
-    const data = ref(null), error = ref('');
+    const data = ref(null), error = ref(''), log = ref('');
     fetch('/api/jobs').then(r => (r.ok ? r.json() : Promise.reject())).then(found => { data.value = found; })
       .catch(() => { error.value = 'The jobs could not be loaded. Please reload the page.'; });
     const own = computed(() => data.value.jobs.filter(job => job.own));
     const other = computed(() => data.value.jobs.filter(job => !job.own));
-    return { bot, data, error, other, own, page, show };
+    return { bot, data, error, log, other, own, page, show };
   },
   template: `
 <header>
@@ -107,12 +132,13 @@ const App = {
   <template v-else>
     <h2>Tasks</h2>
     <cdx-message v-if="!data.live" type="warning">Toolforge did not answer, so the last run, next run and status are missing.</cdx-message>
-    <job-table :jobs="own" caption="Tasks"/>
+    <job-table :jobs="own" caption="Tasks" @logs="log = $event"/>
     <h2>Other jobs</h2>
-    <job-table :jobs="other" caption="Other jobs"/>
+    <job-table :jobs="other" caption="Other jobs" @logs="log = $event"/>
     <p v-if="data.live" class="small">Times are in UTC. Checked at {{ show(data.checked * 1000) }}.</p>
   </template>
 </main>
+<log-dialog v-if="log" :name="log" @close="log = ''"/>
 <footer>
   <p>Brought to you by <a href="https://meta.wikimedia.org/wiki/User:Max">Max</a></p>
   <p><a :href="bot.source">Source</a> &middot; <a :href="bot.source + '/issues'">Report an issue</a></p>

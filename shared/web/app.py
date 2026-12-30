@@ -1,8 +1,10 @@
 import hashlib
 import os
+import re
 import secrets
 import threading
 import time
+from datetime import date, timedelta
 from pathlib import Path
 
 import requests
@@ -63,18 +65,48 @@ app = Flask(__name__)
 version = hashlib.sha1(b''.join(path.read_bytes() for path in sorted((folder / 'static').iterdir()))).hexdigest()[:10]
 lock = threading.Lock()
 last = {'at': 0, 'jobs': None}
+log_lock = threading.Lock()
+saved_logs = {}
+
+# passwords and tokens of the tool, never shown in logs
+hidden = sorted(
+    (value for name, value in os.environ.items() if len(value) > 5 and re.search('TOKEN|KEY|PASSWORD|SECRET|WEBHOOK|_USER$', name)),
+    key=len, reverse=True,
+)
+secret_like = re.compile(
+    r'https?://[^\s/]*discord(?:app)?\.com/api/(?:v\d+/)?webhooks/\S+'
+    r'|(?i:(?:token|password|passwd|secret|api_?key|authorization|cookie)[\'"]?\s*[=:]\s*)\S.*'
+    r'|\b[0-9a-f]{32,}\b'
+)
 
 
-def load_jobs():
+def ask(path, **params):
     response = requests.get(
-        os.environ.get('JOBS_API', 'https://api.svc.tools.eqiad1.wikimedia.cloud:30003') + f'/jobs/v1/tool/{tool}/jobs',
-        params={'include_unset': 'true'},
+        os.environ.get('JOBS_API', 'https://api.svc.tools.eqiad1.wikimedia.cloud:30003') + path,
+        params=params,
         cert=(str(home / '.toolskube/client.crt'), str(home / '.toolskube/client.key')),
         verify=False,
         timeout=20,
     )
     response.raise_for_status()
-    return {job['name']: job for job in response.json()['jobs']}
+    return response.json()
+
+
+def load_jobs():
+    return {job['name']: job for job in ask(f'/jobs/v1/tool/{tool}/jobs', include_unset='true')['jobs']}
+
+
+def clean(text):
+    for value in hidden:
+        text = text.replace(value, '***')
+    return secret_like.sub('***', text)[:1000]
+
+
+# last 100 lines of a job, dbreports runs only once a week
+def load_logs(name):
+    since = (date.today() - timedelta(days=14)).isoformat()
+    found = ask(f'/logs/v1/tool/{tool}/job/{name}/logs', lines=100, direction='newest_first', since=since)
+    return [{'at': line['datetime'], 'text': clean(line['message'])} for line in reversed(found['data']['logs'][:100])]
 
 
 # asks toolforge once a minute at most, however many people have the page open
@@ -126,6 +158,26 @@ def jobs():
     checked, found = live_jobs()
     names = [*tasks, *sorted(set(found or {}) - set(tasks))]
     return jsonify(checked=int(checked), live=found is not None, jobs=[make_row(name, (found or {}).get(name)) for name in names])
+
+
+@app.get('/api/logs/<name>')
+def logs(name):
+    if name not in tasks and name not in (live_jobs()[1] or {}):
+        abort(404)
+    with log_lock:
+        at, lines = saved_logs.get(name, (0, None))
+        if time.time() - at > 30:
+            try:
+                lines = load_logs(name)
+            except (requests.RequestException, OSError, ValueError, KeyError, TypeError) as error:
+                app.logger.warning('could not load the logs of %s: %s', name, error)
+                lines = None
+                if getattr(getattr(error, 'response', None), 'status_code', None) == 404:
+                    lines = []
+            saved_logs[name] = (time.time(), lines)
+    if lines is None:
+        return jsonify(error='Toolforge did not answer.'), 502
+    return jsonify(lines=lines)
 
 
 @app.get('/healthz')
