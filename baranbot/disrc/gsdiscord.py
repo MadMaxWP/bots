@@ -3,6 +3,7 @@ import html
 import json
 import os
 import re
+import resource
 import time
 import urllib.parse
 from collections import OrderedDict
@@ -121,15 +122,19 @@ for name, color in set(icons.values()) | {fallback_icon}:
         pass
 
 stewards, gsysops, local_wikis, gs_wikis = set(), set(), {}, set()
-loaded = 0
+loaded = posted = 0
 seen = OrderedDict()
+# where to go on when the stream breaks
+last = None
 
 while True:
     try:
-        stream = EventStreams(streams=["mediawiki.recentchange"])
+        stream = EventStreams(streams=["mediawiki.recentchange"], since=last)
         stream.register_filter(type="log")
+        print("listening to the stream")
 
         for change in stream:
+            last = (change.get("meta") or {}).get("dt") or last
             if time.time() - loaded > refresh_every:
                 try:
                     r = http.get("https://meta.wikimedia.org/w/index.php", params={"title": config_page, "action": "raw"}, timeout=60)
@@ -161,11 +166,18 @@ while True:
 
                     if new_stewards and new_wikis:
                         stewards, gsysops, local_wikis, gs_wikis = new_stewards, new_gsysops, new_local, new_wikis
-                        print(f"loaded {len(stewards)} stewards, {len(gsysops)} global sysops, {len(gs_wikis)} gs wikis")
+                        memory = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss // 1024
+                        print(
+                            f"loaded {len(stewards)} stewards, {len(gsysops)} global sysops, {len(gs_wikis)} gs wikis."
+                            f" {posted} posted since the last time, {memory} MB of memory"
+                        )
+                        posted = 0
+                    else:
+                        print("the user list or the wiki set is empty, keeping the old lists")
                     loaded = time.time()
                 except Exception as e:
                     # keep the old lists, try again in 5 minutes
-                    print("refresh failed:", e)
+                    print("refresh failed:", type(e).__name__, e)
                     loaded = time.time() - refresh_every + 300
                     if not stewards:
                         time.sleep(30)
@@ -299,9 +311,17 @@ while True:
                         except ValueError:
                             time.sleep(2)
                         continue
-                    if not r.ok:
+                    if r.status_code >= 500:
+                        print("discord is down:", r.status_code)
+                        time.sleep(5)
+                        continue
+                    if r.ok:
+                        posted += 1
+                    else:
                         print("discord error:", r.status_code, r.text[:300])
                     break
+                else:
+                    print("gave up on", wiki, "log", log_id)
 
             except Exception as e:
                 # one odd event shouldn't stop the bot
@@ -310,5 +330,5 @@ while True:
     except KeyboardInterrupt:
         break
     except Exception as e:
-        print("stream stopped, restarting in 30s:", e)
+        print("stream stopped, restarting in 30s:", type(e).__name__, e)
         time.sleep(30)
