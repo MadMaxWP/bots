@@ -160,6 +160,32 @@ baranbot:
     emails: onfailure
     retry: 1
 
+  rfdlog:
+    enabled: true
+    about: Removes finished days from Redirects for discussion, and adds them back if a discussion is reopened.
+    page: https://en.wikipedia.org/wiki/Wikipedia:Redirects_for_discussion
+    switch: https://en.wikipedia.org/wiki/User:DreamRimmer_bot/Switch/rfdlog
+    code: baranbot/python
+    run: python rfdlog.py
+    days: 7
+    schedule: "12,42 * * * *"
+    timeout: 3600
+    emails: onfailure
+    retry: 1
+
+  rfdsubpage:
+    enabled: true
+    about: Starts the log pages of Redirects for discussion and lists each new day.
+    page: https://en.wikipedia.org/wiki/Wikipedia:Redirects_for_discussion
+    switch: https://en.wikipedia.org/wiki/User:DreamRimmer_bot/Switch/rfdsubpage
+    code: baranbot/python
+    run: python rfdsubpage.py
+    days: 7
+    schedule: "1 * * * *"
+    timeout: 3600
+    emails: onfailure
+    retry: 1
+
   srparchive:
     enabled: true
     about: Archives closed requests for permissions.
