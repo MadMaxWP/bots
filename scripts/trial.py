@@ -4,8 +4,10 @@ python scripts/trial.py baranbot/python/afd.py
 """
 import difflib
 import os
+import re
 import runpy
 import sys
+from collections import Counter
 from pathlib import Path
 
 script = Path(sys.argv[1]).resolve()
@@ -34,8 +36,17 @@ def save(page, summary=None, *args, **kwargs):
     counts['pages'] += 1
     if not kwargs.get('force') and not page.botMayEdit():
         summary = 'BOTS NOT ALLOWED HERE, the real run stops with an error'
-    print(f'{page.title()}: +{added} -{removed} lines | {summary}')
-    print(f'\n##### {page.title()}\nsummary: {summary}', *lines, sep='\n', file=out, flush=True)
+    # the same lines without their row number, so a new order does not count as a change
+    old_rows, new_rows = [
+        Counter(re.sub(r'^\|\|? ?\d+ \|\|', '', line).strip() for line in text.splitlines()) for text in (now, new)
+    ]
+    gone, came = list((old_rows - new_rows).elements()), list((new_rows - old_rows).elements())
+    print(f'{page.title()}: +{added} -{removed} lines, +{len(came)} -{len(gone)} without the order | {summary}')
+    for sign, rows in (('-', gone), ('+', came)):
+        for row in rows[:15]:
+            print(f'    {sign} {row[:200]}')
+    print(f'\n##### {page.title()}\nsummary: {summary}\n\nwithout the order:', *(f'- {row}' for row in gone), *(f'+ {row}' for row in came),
+          '\nall changes:', *lines, sep='\n', file=out, flush=True)
 
 
 def simple_request(site, **kwargs):
