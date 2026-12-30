@@ -79,9 +79,15 @@ baranbot:
 
   taskstatus:
     enabled: false
-    code: shared/taskstatus
+    code: shared/python
     run: python taskstatus.py
     schedule: "20 */3 * * *"
+
+  logrotate:
+    enabled: false
+    code: shared/python
+    run: python logrotate.py
+    schedule: "40 2 * * *"
 
 # DreamRimmer bot II
 galaxybots:
@@ -107,9 +113,15 @@ galaxybots:
 
   taskstatus:
     enabled: false
-    code: shared/taskstatus
+    code: shared/python
     run: python taskstatus.py
     schedule: "20 */3 * * *"
+
+  logrotate:
+    enabled: false
+    code: shared/python
+    run: python logrotate.py
+    schedule: "40 2 * * *"
 
 # DreamRimmer bot III
 barantask:
@@ -122,9 +134,15 @@ barantask:
 
   taskstatus:
     enabled: false
-    code: shared/taskstatus
+    code: shared/python
     run: python taskstatus.py
     schedule: "20 */3 * * *"
+
+  logrotate:
+    enabled: false
+    code: shared/python
+    run: python logrotate.py
+    schedule: "40 2 * * *"
 
   trwikisandbox:
     enabled: false
