@@ -205,7 +205,7 @@ galaxybots:
 # DreamRimmer bot III
 barantask:
   deploytest:
-    enabled: true
+    enabled: false
     code: barantask/deploytest
     run: python deploytest.py
     schedule: "*/10 * * * *"
