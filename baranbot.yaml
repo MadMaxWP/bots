@@ -7,8 +7,7 @@ components:
       repository: https://github.com/MadMaxWP/bots
       ref: build/cleaner
     run:
-      command: python cleaner.py deorphanfiles discordrename disrc nppdiscordrolebot
-        tabot tacommons
+      command: python cleaner.py deorphanfiles
       schedule: '*/5 * * * *'
       mount: all
       timeout: 240
@@ -44,6 +43,24 @@ components:
       schedule: 35 1 * * *
       emails: onfailure
       retry: 1
+  discordrename:
+    component_type: continuous
+    build:
+      repository: https://github.com/MadMaxWP/bots
+      ref: build/baranbot-discordrename
+    run:
+      command: python discordrename.py
+      mount: none
+      emails: onfailure
+  disrc:
+    component_type: continuous
+    build:
+      repository: https://github.com/MadMaxWP/bots
+      ref: build/baranbot-disrc
+    run:
+      command: env PYWIKIBOT_DIR=/data/project/baranbot python gsdiscord.py
+      mount: all
+      emails: onfailure
   ew:
     component_type: scheduled
     build:
@@ -104,6 +121,14 @@ components:
       schedule: 25 11 * * *
       emails: onfailure
       retry: 1
+  nppdiscordrolebot:
+    component_type: continuous
+    build:
+      repository: https://github.com/MadMaxWP/bots
+      ref: build/baranbot-nppdiscordrolebot
+    run:
+      command: python nppdiscordrolebot.py
+      mount: all
   redirect-patroller:
     component_type: scheduled
     build:
@@ -133,6 +158,24 @@ components:
       mount: all
       schedule: 5,25,45 * * * *
       emails: onfailure
+      retry: 1
+  tabot:
+    component_type: scheduled
+    build:
+      reuse_from: afd
+    run:
+      command: env PYWIKIBOT_DIR=/data/project/baranbot python tabot.py
+      mount: all
+      schedule: 20 * * * *
+      retry: 1
+  tacommons:
+    component_type: scheduled
+    build:
+      reuse_from: afd
+    run:
+      command: env PYWIKIBOT_DIR=/data/project/baranbot python tacommons.py
+      mount: all
+      schedule: 20 * * * *
       retry: 1
   taskstatus:
     component_type: scheduled
