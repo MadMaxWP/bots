@@ -33,7 +33,7 @@ with toolforge.connect('enwiki') as db, db.cursor() as cursor:
 lists = pywikibot.Page(site, 'Wikipedia:New pages patrol/Redirect autopatrol list').text
 listed, excluded = [
     re.findall(
-        r'^\* \{\{user2\|(.*?)\}\}',
+        r'^\* \{\{user2\|(.*?)\}\}$',
         lists.split(f'<!-- DannyS712 bot III: {name} list start -->')[-1]
         .split(f'<!-- DannyS712 bot III: {name} list end -->')[0],
         re.M,

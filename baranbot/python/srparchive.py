@@ -30,7 +30,8 @@ for section in code.get_sections(levels=[3]):
         dates = []
         for signed in re.findall(r'\d\d:\d\d, \d{1,2} \w+ \d{4} \(UTC\)', str(request)):
             try:
-                dates.append(datetime.strptime(signed, '%H:%M, %d %B %Y (UTC)'))
+                # some people write the short month by hand
+                dates.append(datetime.strptime(re.sub(r'([A-Za-z]{3})[a-z]* ', r'\1 ', signed), '%H:%M, %d %b %Y (UTC)'))
             except ValueError:
                 pass
         # closed and quiet for a day
