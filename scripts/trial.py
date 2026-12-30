@@ -82,7 +82,8 @@ def save(page, summary=None, *args, **kwargs):
 
 
 def simple_request(site, **kwargs):
-    if kwargs['action'] == 'query':
+    # these only read, everything else is blocked
+    if kwargs['action'] in ('query', 'wbgetentities', 'sitematrix', 'parse', 'expandtemplates', 'compare'):
         return real_request(site, **kwargs)
     kwargs.pop('token', None)
     counts['actions'] += 1
