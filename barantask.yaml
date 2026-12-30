@@ -7,8 +7,34 @@ components:
       repository: https://github.com/MadMaxWP/bots
       ref: build/cleaner
     run:
-      command: python cleaner.py deploytest logrotate taskstatus trwikisandbox
+      command: python cleaner.py deploytest
       schedule: '*/5 * * * *'
       mount: all
       timeout: 240
       emails: none
+  taskstatus:
+    component_type: scheduled
+    build:
+      repository: https://github.com/MadMaxWP/bots
+      ref: build/shared-python
+    run:
+      command: python taskstatus.py
+      mount: all
+      schedule: 20 */3 * * *
+  logrotate:
+    component_type: scheduled
+    build:
+      reuse_from: taskstatus
+    run:
+      command: python logrotate.py
+      mount: all
+      schedule: 40 2 * * *
+  trwikisandbox:
+    component_type: scheduled
+    build:
+      repository: https://github.com/MadMaxWP/bots
+      ref: build/barantask-python
+    run:
+      command: env PYWIKIBOT_DIR=/data/project/barantask python trwikisandbox.py
+      mount: all
+      schedule: 0 */6 * * *
