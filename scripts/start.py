@@ -70,9 +70,14 @@ def watch():
             pass
 
 
+def bye(*_):
+    os.write(1, b'toolforge asked to stop, bye\n')
+    os._exit(0)
+
+
 # toolforge asks a job to stop before a restart. without an answer it kills it and sends a failed mail
 if options.always:
-    signal.signal(signal.SIGTERM, lambda *_: os._exit(0))
+    signal.signal(signal.SIGTERM, bye)
 if options.switch and check():
     print('not running, see', options.switch, flush=True)
     if not options.always:
