@@ -1,7 +1,5 @@
 import json
-import os
 from datetime import datetime, timezone
-from pathlib import Path
 
 import phpserialize
 import pymysql
@@ -120,7 +118,6 @@ for kind, wiki in [('global', 'metawiki'), *(('local', wiki) for wiki in wikis)]
         people[name]['global_group_history' if kind == 'global' else 'local_sysop_wikis'][key] = merged
 
 text = json.dumps({'generated_at': f'{now:%Y-%m-%dT%H:%M:%SZ}', 'users': people}, indent=2, ensure_ascii=False)
-Path(os.environ['TOOL_DATA_DIR'], 'global_privileged_users.json').write_text(text)
 page = pywikibot.Page(site, 'User:DreamRimmer bot/GlobalSysopStats/user-config.json')
 page.text = text
 page.save('Update statistics (bot)')
