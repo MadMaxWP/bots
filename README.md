@@ -32,4 +32,4 @@ Logs of a task: `toolforge jobs logs NAME`. The `logrotate` task keeps the older
 
 Passwords are not here. They stay in each tool.
 
-`afd.py` is a rewrite of the Mathbot script by [Oleg Alexandrov](https://en.wikipedia.org/wiki/User:Oleg_Alexandrov).
+`afd.py` is a rewrite of the Mathbot script by [Oleg Alexandrov](https://en.wikipedia.org/wiki/User:Oleg_Alexandrov). `redirectpatroller.py` is a rewrite of the DannyS712 bot III script by [DannyS712](https://en.wikipedia.org/wiki/User:DannyS712).
