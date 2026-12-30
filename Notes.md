@@ -53,11 +53,11 @@ To hide them everywhere set `show_logs = False` in `shared/web/app.py`, for one 
 
 ## New tool
 
-1. `tasks.yaml`: add the tool with its tasks, and copy `web`, `taskstatus` and `logrotate` from another one.
+1. `tasks.yaml`: add the tool with its tasks, and copy `web` and `logrotate` from another one.
 2. `shared/web/app.py`: add it to `bots`.
 3. `.github/workflows/deploy.yml`: add `NEWTOOL_TOKEN` next to the others.
 4. `settings.py` in maxtools: add it to `bots`.
-5. In the home of the tool: `user-config.py`, its password file and `.maxtools.cnf`.
+5. In the home of the tool: `user-config.py` and its password file.
 6. Push. The tool is skipped this time, but its config is made.
 7. In the tool: `curl https://raw.githubusercontent.com/MadMaxWP/bots/deploy/NEWTOOL.yaml | toolforge config create`
 8. In the tool: `toolforge deploy token create`, and save the token on GitHub as the secret `NEWTOOL_TOKEN`.
