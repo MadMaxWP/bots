@@ -192,15 +192,6 @@ baranbot:
     timeout: 3600
     retry: 1
 
-  taskstatus:
-    enabled: true
-    about: Sends the status of the jobs to maxtools.
-    code: shared/python
-    run: python taskstatus.py
-    schedule: "20 */3 * * *"
-    emails: onfailure
-    retry: 1
-
   logrotate:
     enabled: true
     about: Keeps the log files small.
@@ -268,15 +259,6 @@ galaxybots:
     emails: onfailure
     retry: 1
 
-  taskstatus:
-    enabled: true
-    about: Sends the status of the jobs to maxtools.
-    code: shared/python
-    run: python taskstatus.py
-    schedule: "20 */3 * * *"
-    emails: onfailure
-    retry: 1
-
   logrotate:
     enabled: true
     about: Keeps the log files small.
@@ -305,13 +287,6 @@ barantask:
     run: python deploytest.py
     schedule: "*/10 * * * *"
     mount: none
-
-  taskstatus:
-    enabled: true
-    about: Sends the status of the jobs to maxtools.
-    code: shared/python
-    run: python taskstatus.py
-    schedule: "20 */3 * * *"
 
   logrotate:
     enabled: true
