@@ -1,4 +1,5 @@
 import hashlib
+import json
 import os
 import re
 import secrets
@@ -96,11 +97,11 @@ def ask(path, **params):
         timeout=20,
     )
     response.raise_for_status()
-    return response.json()
+    return response
 
 
 def load_jobs():
-    return {job['name']: job for job in ask(f'/jobs/v1/tool/{tool}/jobs', include_unset='true')['jobs']}
+    return {job['name']: job for job in ask(f'/jobs/v1/tool/{tool}/jobs', include_unset='true').json()['jobs']}
 
 
 def clean(text):
@@ -109,11 +110,40 @@ def clean(text):
     return secret_like.sub('***', text)[:1000]
 
 
-# last 100 lines of a job, dbreports runs only once a week
+# last 100 lines of a job, like tail. toolforge wants a start time (or it gives one hour
+# only), so it goes further back until there are 100
 def load_logs(name):
-    since = (date.today() - timedelta(days=14)).isoformat()
-    found = ask(f'/logs/v1/tool/{tool}/job/{name}/logs', lines=100, direction='newest_first', since=since)
-    return [{'at': line['datetime'], 'text': clean(line['message'])} for line in reversed(found['data']['logs'][:100])]
+    lines, problem = None, None
+    for since in ('24h', *((date.today() - timedelta(days=days)).isoformat() for days in (7, 30))):
+        try:
+            found = ask(f'/logs/v1/tool/{tool}/job/{name}/logs', lines=100, direction='newest_first', since=since)
+            lines = [f'{line["datetime"][:19].replace("T", " ")} {line["message"]}' for line in found.json()['data']['logs'][:100]][::-1]
+        except (requests.RequestException, ValueError, KeyError, TypeError) as error:
+            answer = getattr(error, 'response', None)
+            # it says not found when there is nothing in that time
+            if answer is not None and answer.status_code == 404:
+                lines = lines or []
+                continue
+            problem = problem or error
+            app.logger.warning('logs of %s since %s: %s %s', name, since, error, clean(answer.text[:300]) if answer is not None else '')
+            break
+        if len(lines) >= 100:
+            break
+    if lines is None:
+        # the older way
+        try:
+            text = ask(f'/jobs/v1/tool/{tool}/jobs/{name}/logs', lines=100, follow='false').text
+        except requests.RequestException as error:
+            app.logger.warning('logs of %s the older way: %s', name, error)
+            raise problem from None
+        lines = []
+        for line in text.splitlines()[-100:]:
+            try:
+                line = json.loads(line)
+                lines.append(f'{line["datetime"][:19].replace("T", " ")} {line["message"]}')
+            except (ValueError, KeyError, TypeError):
+                lines.append(str(line))
+    return [clean(line) for line in lines]
 
 
 # asks toolforge once a minute at most, however many people have the page open
@@ -134,8 +164,10 @@ def live_jobs():
         lock.release()
 
 
+# only the tasks of the bot, not web, cleaner and so on
 def has_logs(name):
-    return show_logs and bot['logs'] and tasks.get(name, {}).get('logs', True)
+    task = tasks.get(name)
+    return bool(task) and show_logs and bot['logs'] and task.get('logs', True) and not task['code'].startswith('shared/')
 
 
 def make_row(name, job):
@@ -180,28 +212,28 @@ def jobs():
     return jsonify(checked=int(checked), live=found is not None, jobs=[make_row(name, (found or {}).get(name)) for name in names])
 
 
-@app.get('/api/logs/<name>')
+@app.get('/logs/<name>')
 def logs(name):
-    if not has_logs(name) or (name not in tasks and name not in (live_jobs()[1] or {})):
+    if not has_logs(name):
         abort(404)
-    at, lines = saved_logs.get(name, (0, None))
+    plain = {'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-cache'}
+    at, text = saved_logs.get(name, (0, None))
     if time.time() - at > 30:
-        # one at a time, so many visitors can't block the page. the browser asks again
+        # one at a time, so many visitors can't block the page
         if not log_lock.acquire(blocking=False):
-            return jsonify(error='Busy, please try again.'), 503
+            return 'Loading...', 503, {**plain, 'Refresh': '2'}
         try:
-            at, lines = saved_logs.get(name, (0, None))
-            if time.time() - at > 30:
-                lines = load_logs(name)
-        except (requests.RequestException, OSError, ValueError, KeyError, TypeError) as error:
-            app.logger.warning('could not load the logs of %s: %s', name, error)
-            lines = [] if getattr(getattr(error, 'response', None), 'status_code', None) == 404 else None
+            text = '\n'.join(load_logs(name)) or 'No logs.'
+        except requests.RequestException as error:
+            code = getattr(getattr(error, 'response', None), 'status_code', None)
+            text = f'The logs could not be loaded{f" ({code})" if code else ""}. Please try again later.'
+        except (OSError, ValueError, KeyError, TypeError) as error:
+            app.logger.warning('logs of %s: %s', name, error)
+            text = 'The logs could not be loaded. Please try again later.'
         finally:
             log_lock.release()
-        saved_logs[name] = (time.time(), lines)
-    if lines is None:
-        return jsonify(error='Toolforge did not answer.'), 502
-    return jsonify(lines=lines)
+        saved_logs[name] = (time.time(), text)
+    return f'{name}, {bot["name"]}\nLast 100 lines, times are in UTC\n\n{text}\n', 200, plain
 
 
 @app.get('/healthz')

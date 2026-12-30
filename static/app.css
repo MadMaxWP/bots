@@ -25,10 +25,6 @@ footer p { margin: 0; }
 .cdx-table .small { font-size: .8125rem; }
 .job { font-weight: 700; overflow-wrap: anywhere; }
 
-.cdx-dialog.logs { max-width: 900px; }
-.logs pre { margin: 0; font-family: var(--font-family-monospace, monospace); font-size: .8125rem; white-space: pre-wrap; overflow-wrap: anywhere; }
-.logs .time { color: var(--color-subtle, #54595d); }
-
 @media (max-width: 640px) {
   #app { padding: 20px 16px; }
   h1 { font-size: 1.5rem; }
