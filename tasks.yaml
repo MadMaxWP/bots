@@ -135,6 +135,7 @@ baranbot:
     switch: https://en.wikipedia.org/wiki/User:DreamRimmer_bot/Switch/nppdiscordrolebot
     code: baranbot/nppdiscordrolebot
     run: python nppdiscordrolebot.py
+    logs: false
 
   redirect-patroller:
     enabled: true
