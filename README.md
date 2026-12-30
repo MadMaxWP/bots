@@ -31,3 +31,5 @@ It can take 5 minutes for a job to be deleted.
 Logs of a task: `toolforge jobs logs NAME`. The `logrotate` task keeps the older log files in the home of each tool small.
 
 Passwords are not here. They stay in each tool.
+
+`afd.py` is a rewrite of the Mathbot script by [Oleg Alexandrov](https://en.wikipedia.org/wiki/User:Oleg_Alexandrov).
