@@ -44,7 +44,7 @@ with toolforge.connect('metawiki') as db, db.cursor() as cursor:
             SELECT log_type, log_action, COUNT(*)
             FROM logging_userindex
             JOIN actor_logging ON actor_id = log_actor
-            WHERE actor_name = %s
+            WHERE actor_name = %s AND log_action IS NOT NULL
             GROUP BY log_type, log_action
         """, (user,))
         logs = [(kind.decode(), action.decode(), count) for kind, action, count in cursor.fetchall()]
