@@ -197,6 +197,32 @@ components:
       emails: onfailure
       retry: 1
       timeout: 21600
+  rfdlog:
+    component_type: scheduled
+    build:
+      reuse_from: afd
+    run:
+      command: env PYWIKIBOT_DIR=/data/project/baranbot python start.py --name rfdlog
+        --switch https://en.wikipedia.org/wiki/User:DreamRimmer_bot/Switch/rfdlog
+        --days 7 rfdlog.py
+      mount: all
+      schedule: 12,42 * * * *
+      emails: onfailure
+      timeout: 3600
+      retry: 1
+  rfdsubpage:
+    component_type: scheduled
+    build:
+      reuse_from: afd
+    run:
+      command: env PYWIKIBOT_DIR=/data/project/baranbot python start.py --name rfdsubpage
+        --switch https://en.wikipedia.org/wiki/User:DreamRimmer_bot/Switch/rfdsubpage
+        --days 7 rfdsubpage.py
+      mount: all
+      schedule: 1 * * * *
+      emails: onfailure
+      timeout: 3600
+      retry: 1
   srparchive:
     component_type: scheduled
     build:
