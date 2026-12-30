@@ -26,7 +26,7 @@ def check_task(tool, name, task, base):
         raise BadTasks(f'{where}: unknown {", ".join(sorted(unknown))}')
     if not isinstance(task.get('enabled'), bool):
         raise BadTasks(f'{where}: enabled must be true or false')
-    if not task['enabled']:
+    if not task['enabled'] and 'code' not in task:
         return
     for key in ('code', 'run'):
         if not isinstance(task.get(key), str) or not task[key].strip():
@@ -74,7 +74,12 @@ def codes(tools):
     return sorted(used)
 
 
-def config(tool, tasks, known, repo):
+def uses_pywikibot(folder):
+    file = folder / 'requirements.txt'
+    return file.exists() and 'pywikibot' in file.read_text().lower()
+
+
+def config(tool, tasks, known, repo, base=root):
     on = {name: task for name, task in tasks.items() if task['enabled']}
     remove = sorted(set(known) - set(on))
     # first, so a task that is back on is off the list before it starts
@@ -99,6 +104,9 @@ def config(tool, tasks, known, repo):
             build = {'repository': f'https://github.com/{repo}', 'ref': branch(task['code'])}
             builders[task['code']] = name
         run = {'command': task['run'], 'mount': task.get('mount', 'all')}
+        # the login stays in user-config.py in the tool's home
+        if run['mount'] == 'all' and uses_pywikibot(base / task['code']):
+            run['command'] = f'env PYWIKIBOT_DIR=/data/project/{tool} {task["run"]}'
         for key in ('schedule', 'memory', 'cpu', 'emails', 'timeout', 'retry', 'replicas'):
             if key in task:
                 run[key] = str(task[key]) if key in ('memory', 'cpu') else task[key]
