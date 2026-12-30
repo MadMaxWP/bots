@@ -33,14 +33,14 @@ baranbot:
     retry: 1
 
   discordrename:
-    enabled: false
+    enabled: true
     code: baranbot/discordrename
     run: python discordrename.py
     mount: none
     emails: onfailure
 
   disrc:
-    enabled: false
+    enabled: true
     code: baranbot/disrc
     run: python gsdiscord.py
     emails: onfailure
@@ -94,7 +94,7 @@ baranbot:
     retry: 1
 
   nppdiscordrolebot:
-    enabled: false
+    enabled: true
     code: baranbot/nppdiscordrolebot
     run: python nppdiscordrolebot.py
 
@@ -123,14 +123,14 @@ baranbot:
     retry: 1
 
   tabot:
-    enabled: false
+    enabled: true
     code: baranbot/python
     run: python tabot.py
     schedule: "20 * * * *"
     retry: 1
 
   tacommons:
-    enabled: false
+    enabled: true
     code: baranbot/python
     run: python tacommons.py
     schedule: "20 * * * *"
