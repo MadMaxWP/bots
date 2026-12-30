@@ -1,0 +1,15 @@
+config_version: v1
+source_url: https://raw.githubusercontent.com/MadMaxWP/bots/deploy/galaxybots.yaml
+components:
+  cleaner:
+    component_type: scheduled
+    build:
+      repository: https://github.com/MadMaxWP/bots
+      ref: build/cleaner
+    run:
+      command: python cleaner.py afcreports dbreports g13reports logrotate prodsummary
+        taskstatus
+      schedule: '*/5 * * * *'
+      mount: all
+      timeout: 240
+      emails: none

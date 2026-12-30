@@ -1,0 +1,38 @@
+{
+ "baranbot": [
+  "afcchart",
+  "afd",
+  "deorphanfiles",
+  "discordrename",
+  "disrc",
+  "ew",
+  "globalrenamestats",
+  "gsstats",
+  "gsuser-config",
+  "logrotate",
+  "metaadminstats",
+  "metaadminstats2",
+  "nppchart",
+  "nppdiscordrolebot",
+  "redirect-patroller",
+  "repeatgspage",
+  "srparchive",
+  "tabot",
+  "tacommons",
+  "taskstatus"
+ ],
+ "barantask": [
+  "deploytest",
+  "logrotate",
+  "taskstatus",
+  "trwikisandbox"
+ ],
+ "galaxybots": [
+  "afcreports",
+  "dbreports",
+  "g13reports",
+  "logrotate",
+  "prodsummary",
+  "taskstatus"
+ ]
+}
