@@ -131,7 +131,7 @@ reports = [
         SELECT img_name
         FROM image
         WHERE img_name REGEXP CONCAT(
-            '(?i).*?(.(djvu|flac|gif|jpeg|jpg|mid|midi|mp3|mpeg|mpg|oga|ogg|',
+            '(?i).*?([.](djvu|flac|gif|jpeg|jpg|mid|midi|mp3|mpeg|mpg|oga|ogg|',
             'ogv|opus|pdf|png|svg|tif|tiff|wav|webm|webp|xcf|bmp)){2,}'
         )
         LIMIT 500
