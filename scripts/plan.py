@@ -8,7 +8,7 @@ name_rule = re.compile(r'[a-z0-9]([-a-z0-9]*[a-z0-9])?([.][a-z0-9]([-a-z0-9]*[a-
 languages = {'requirements.txt': 'python', 'composer.json': 'php', 'package.json': 'node'}
 allowed = {
     'enabled', 'about', 'page', 'code', 'run', 'schedule', 'mount', 'memory', 'cpu', 'emails', 'timeout', 'retry',
-    'replicas', 'port', 'publish', 'health_check_http',
+    'replicas', 'port', 'publish', 'health_check_http', 'edits',
 }
 only_scheduled = {'timeout', 'retry'}
 only_continuous = {'replicas', 'port', 'publish', 'health_check_http'}
@@ -44,6 +44,11 @@ def check_task(tool, name, task, base):
     if not str(task.get('page', 'https://')).startswith('https://'):
         raise BadTasks(f'{where}: page must be a full link')
     check_code(where, task['code'], base)
+    if 'edits' in task:
+        if type(task['edits']) is not int or task['edits'] < 1:
+            raise BadTasks(f'{where}: edits must be a number')
+        if not task['run'].startswith('python ') or not uses_pywikibot(base / task['code']) or task.get('mount', 'all') != 'all':
+            raise BadTasks(f'{where}: edits only works for pywikibot scripts with mount all')
 
 
 def check_code(where, code, base):
@@ -114,9 +119,11 @@ def config(tool, tasks, known, repo, base=root):
             build = {'repository': f'https://github.com/{repo}', 'ref': branch(task['code'])}
             builders[task['code']] = name
         run = {'command': task['run'], 'mount': task.get('mount', 'all')}
+        if 'edits' in task:
+            run['command'] = f'python limit.py {name} {task["edits"]} {task["run"].removeprefix("python ")}'
         # the login stays in user-config.py in the tool's home
         if run['mount'] == 'all' and uses_pywikibot(base / task['code']):
-            run['command'] = f'env PYWIKIBOT_DIR=/data/project/{tool} {task["run"]}'
+            run['command'] = f'env PYWIKIBOT_DIR=/data/project/{tool} {run["command"]}'
         for key in (
             'schedule', 'memory', 'cpu', 'emails', 'timeout', 'retry', 'replicas', 'port', 'publish', 'health_check_http',
         ):

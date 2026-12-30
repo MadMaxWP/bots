@@ -25,6 +25,7 @@ baranbot:
 - `code` is the folder of the script. It needs `requirements.txt` for Python, `composer.json` for PHP or `package.json` for Node.js.
 - Tasks can share a folder. A task that runs all the time is better in its own folder, or it restarts with every change there.
 - `about` and `page` are for the homepage of the tool: what the task does and the page it updates.
+- `edits: 100` is for bot trials. The task stops after 100 edits in total, over all runs. The count is in `trials/NAME` in the home of the tool.
 - Optional: `memory`, `cpu`, `timeout`, `retry`, `emails`, `replicas`, `mount`.
 
 It can take 10 minutes for a job to be deleted.

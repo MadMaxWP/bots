@@ -25,7 +25,7 @@ class PlanTest(unittest.TestCase):
         tasks = self.load('''
 a:
   one: {enabled: true, code: a/py, run: python one.py, schedule: "@hourly"}
-  two: {enabled: true, code: a/py, run: python two.py, schedule: "@daily"}
+  two: {enabled: true, code: a/py, run: python two.py, schedule: "@daily", edits: 100}
   three: {enabled: true, code: a/js, run: node three.js, about: Third., port: 8000, publish: /}
   quiet: {enabled: false}
 ''')['a']
@@ -35,6 +35,7 @@ a:
         self.assertEqual(parts['one']['build']['ref'], 'build/a-py')
         self.assertEqual(parts['one']['run']['command'], 'env PYWIKIBOT_DIR=/data/project/a python one.py')
         self.assertEqual(parts['three']['run'], {'command': 'node three.js', 'mount': 'all', 'port': 8000, 'publish': '/'})
+        self.assertEqual(parts['two']['run']['command'], 'env PYWIKIBOT_DIR=/data/project/a python limit.py two 100 two.py')
         self.assertEqual(parts['two']['build'], {'reuse_from': 'one'})
         self.assertEqual(parts['three']['component_type'], 'continuous')
 
@@ -50,6 +51,8 @@ a:
             'x: {enabled: true, code: a/py, run: x, timeout: 5}',
             'x: {enabled: false, shedule: "@daily"}',
             'x: {enabled: true, code: a/py, run: x, publish: /}',
+            'x: {enabled: true, code: a/py, run: python x.py, edits: many}',
+            'x: {enabled: true, code: a/js, run: node x.js, edits: 100}',
             'x: {enabled: true, code: a/py, run: x, port: 8000, schedule: "@daily"}',
             'x: {enabled: true, code: a/py, run: x, page: w:Main Page}',
         ):
