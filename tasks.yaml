@@ -3,65 +3,87 @@ baranbot:
   afd:
     enabled: false
     schedule: "@hourly"
+    emails: onfailure
+    retry: 1
 
   nppchart:
     enabled: false
     code: baranbot/python
     run: python nppchart.py
     schedule: "30 1 * * *"
+    emails: onfailure
+    retry: 1
 
   afcchart:
     enabled: false
     code: baranbot/python
     run: python afcchart.py
     schedule: "35 1 * * *"
+    emails: onfailure
+    retry: 1
 
   deorphanfiles:
     enabled: false
     schedule: "35 8 * * 2"
+    emails: onfailure
+    retry: 1
 
   discordrename:
     enabled: false
     code: baranbot/discordrename
     run: python discordrename.py
     mount: none
+    emails: onfailure
 
   disrc:
     enabled: false
     code: baranbot/disrc
     run: python disrc.py
+    emails: onfailure
 
   ew:
     enabled: false
     code: baranbot/python
     run: python ew.py
     schedule: "*/15 * * * *"
+    emails: onfailure
+    retry: 1
 
   globalrenamestats:
     enabled: false
     schedule: "30 1 * * *"
+    emails: onfailure
+    retry: 1
 
   gsstats:
     enabled: false
     code: baranbot/python
     run: python gsstats.py
     schedule: "30 0 * * *"
+    emails: onfailure
+    retry: 1
 
   gsuser-config:
     enabled: false
     schedule: "15 0 */2 * *"
+    emails: onfailure
+    retry: 1
 
   metaadminstats:
     enabled: false
     code: baranbot/python
     run: python metaadminstats.py
     schedule: "0 */12 * * *"
+    emails: onfailure
+    retry: 1
 
   metaadminstats2:
     enabled: false
     code: baranbot/python
     run: python metaadminstats2.py
     schedule: "25 11 * * *"
+    emails: onfailure
+    retry: 1
 
   nppdiscordrolebot:
     enabled: false
@@ -71,40 +93,54 @@ baranbot:
   redirect-patroller:
     enabled: false
     schedule: "*/15 * * * *"
+    emails: onfailure
+    retry: 1
+    memory: 2Gi
+    cpu: 2
 
   repeatgspage:
     enabled: false
     code: baranbot/python
     run: python repeatgspage.py
     schedule: "35 0,12 * * *"
+    emails: onfailure
+    retry: 1
 
   srparchive:
     enabled: false
     schedule: "5,25,45 * * * *"
+    emails: onfailure
+    retry: 1
 
   tabot:
     enabled: false
     code: baranbot/python
     run: python tabot.py
     schedule: "20 * * * *"
+    retry: 1
 
   tacommons:
     enabled: false
     code: baranbot/python
     run: python tacommons.py
     schedule: "20 * * * *"
+    retry: 1
 
   taskstatus:
     enabled: false
     code: shared/python
     run: python taskstatus.py
     schedule: "20 */3 * * *"
+    emails: onfailure
+    retry: 1
 
   logrotate:
     enabled: false
     code: shared/python
     run: python logrotate.py
     schedule: "40 2 * * *"
+    emails: onfailure
+    retry: 1
 
 # DreamRimmer bot II
 galaxybots:
