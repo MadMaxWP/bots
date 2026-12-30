@@ -1,6 +1,6 @@
 import json
 import re
-from unicodedata import combining, normalize
+from unicodedata import category, normalize
 
 import pywikibot
 import toolforge
@@ -72,14 +72,20 @@ for page_id, title, target, user in redirects:
             ('K', target.replace('US', 'U.S.'), title.replace('US', 'U.S.')),
         ):
             # same letters, ignoring case and accents
-            first, second = [
-                [
-                    letter for letter in normalize('NFKD', name).casefold().translate(letters)
-                    if not combining(letter)
-                ]
-                for name in names
-            ]
-            if ''.join(first) == ''.join(second):
+            keys = []
+            for name in names:
+                plain = ''
+                for letter in normalize('NFC', name):
+                    parts = normalize('NFKD', letter)
+                    # these are letters of their own and not an accent
+                    if letter in 'Йй' or (len(parts) > 1 and parts[0] == ' '):
+                        parts = letter
+                    plain += ''.join(
+                        part for part in parts
+                        if not '\u0300' <= part <= '\u0362' and category(part) not in ('Cc', 'Cf', 'Me')
+                    )
+                keys.append(plain.casefold().translate(letters))
+            if keys[0] == keys[1]:
                 reason = rule
                 break
     if reason:
