@@ -1,1 +1,1 @@
-pywikibot==11.10.0
+pywikibot[mwoauth]==11.10.0
