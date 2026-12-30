@@ -1,0 +1,4 @@
+mwparserfromhell==0.7.3
+pymysql==1.2.4
+pywikibot[mwoauth]==11.10.0
+toolforge==6.1.0
