@@ -4,11 +4,17 @@ baranbot:
     enabled: false
     schedule: "@hourly"
 
-  chartupdate:
+  nppchart:
     enabled: false
     code: baranbot/python
-    run: python chartupdate.py
+    run: python nppchart.py
     schedule: "30 1 * * *"
+
+  afcchart:
+    enabled: false
+    code: baranbot/python
+    run: python afcchart.py
+    schedule: "35 1 * * *"
 
   deorphanfiles:
     enabled: false
