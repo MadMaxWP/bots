@@ -7,11 +7,151 @@ components:
       repository: https://github.com/MadMaxWP/bots
       ref: build/cleaner
     run:
-      command: python cleaner.py afcchart afd deorphanfiles discordrename disrc ew
-        globalrenamestats gsstats gsuser-config logrotate metaadminstats metaadminstats2
-        nppchart nppdiscordrolebot redirect-patroller repeatgspage srparchive tabot
-        tacommons taskstatus
+      command: python cleaner.py deorphanfiles discordrename disrc nppdiscordrolebot
+        tabot tacommons
       schedule: '*/5 * * * *'
       mount: all
       timeout: 240
       emails: none
+  afd:
+    component_type: scheduled
+    build:
+      repository: https://github.com/MadMaxWP/bots
+      ref: build/baranbot-python
+    run:
+      command: env PYWIKIBOT_DIR=/data/project/baranbot python afd.py
+      mount: all
+      schedule: '@hourly'
+      emails: onfailure
+      retry: 1
+  nppchart:
+    component_type: scheduled
+    build:
+      reuse_from: afd
+    run:
+      command: env PYWIKIBOT_DIR=/data/project/baranbot python nppchart.py
+      mount: all
+      schedule: 30 1 * * *
+      emails: onfailure
+      retry: 1
+  afcchart:
+    component_type: scheduled
+    build:
+      reuse_from: afd
+    run:
+      command: env PYWIKIBOT_DIR=/data/project/baranbot python afcchart.py
+      mount: all
+      schedule: 35 1 * * *
+      emails: onfailure
+      retry: 1
+  ew:
+    component_type: scheduled
+    build:
+      reuse_from: afd
+    run:
+      command: env PYWIKIBOT_DIR=/data/project/baranbot python ew.py
+      mount: all
+      schedule: '*/15 * * * *'
+      emails: onfailure
+      retry: 1
+  globalrenamestats:
+    component_type: scheduled
+    build:
+      reuse_from: afd
+    run:
+      command: env PYWIKIBOT_DIR=/data/project/baranbot python globalrenamestats.py
+      mount: all
+      schedule: 30 1 * * *
+      emails: onfailure
+      retry: 1
+  gsstats:
+    component_type: scheduled
+    build:
+      reuse_from: afd
+    run:
+      command: env PYWIKIBOT_DIR=/data/project/baranbot python gsstats.py
+      mount: all
+      schedule: 30 0 * * *
+      emails: onfailure
+      retry: 1
+  gsuser-config:
+    component_type: scheduled
+    build:
+      reuse_from: afd
+    run:
+      command: env PYWIKIBOT_DIR=/data/project/baranbot python gsuserconfig.py
+      mount: all
+      schedule: 15 0 */2 * *
+      emails: onfailure
+      retry: 1
+  metaadminstats:
+    component_type: scheduled
+    build:
+      reuse_from: afd
+    run:
+      command: env PYWIKIBOT_DIR=/data/project/baranbot python metaadminstats.py
+      mount: all
+      schedule: 0 */12 * * *
+      emails: onfailure
+      retry: 1
+  metaadminstats2:
+    component_type: scheduled
+    build:
+      reuse_from: afd
+    run:
+      command: env PYWIKIBOT_DIR=/data/project/baranbot python metaadminstats2.py
+      mount: all
+      schedule: 25 11 * * *
+      emails: onfailure
+      retry: 1
+  redirect-patroller:
+    component_type: scheduled
+    build:
+      reuse_from: afd
+    run:
+      command: env PYWIKIBOT_DIR=/data/project/baranbot python redirectpatroller.py
+      mount: all
+      schedule: '*/15 * * * *'
+      emails: onfailure
+      retry: 1
+  repeatgspage:
+    component_type: scheduled
+    build:
+      reuse_from: afd
+    run:
+      command: env PYWIKIBOT_DIR=/data/project/baranbot python repeatgspage.py
+      mount: all
+      schedule: 35 0,12 * * *
+      emails: onfailure
+      retry: 1
+  srparchive:
+    component_type: scheduled
+    build:
+      reuse_from: afd
+    run:
+      command: env PYWIKIBOT_DIR=/data/project/baranbot python srparchive.py
+      mount: all
+      schedule: 5,25,45 * * * *
+      emails: onfailure
+      retry: 1
+  taskstatus:
+    component_type: scheduled
+    build:
+      repository: https://github.com/MadMaxWP/bots
+      ref: build/shared-python
+    run:
+      command: python taskstatus.py
+      mount: all
+      schedule: 20 */3 * * *
+      emails: onfailure
+      retry: 1
+  logrotate:
+    component_type: scheduled
+    build:
+      reuse_from: taskstatus
+    run:
+      command: python logrotate.py
+      mount: all
+      schedule: 40 2 * * *
+      emails: onfailure
+      retry: 1
