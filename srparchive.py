@@ -10,9 +10,6 @@ site = pywikibot.Site('meta', 'meta')
 now = datetime.now(timezone.utc).replace(tzinfo=None)
 open_statuses = ('', 'hold', 'onhold', 'on hold', 'in progress', 'inprogress')
 
-if 'run' not in pywikibot.Page(site, 'User:DreamRimmer bot/SRPArchiveSwitch').text.lower():
-    sys.exit()
-
 page = pywikibot.Page(site, 'Steward requests/Permissions')
 code = mwparserfromhell.parse(page.text)
 
