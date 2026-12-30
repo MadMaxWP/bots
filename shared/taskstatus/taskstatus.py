@@ -11,13 +11,6 @@ urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 home = Path(os.environ['TOOL_DATA_DIR'])
 tool = home.name
 
-
-def to_time(text):
-    if not text:
-        return None
-    return datetime.fromisoformat(text).astimezone(timezone.utc).replace(tzinfo=None)
-
-
 response = requests.get(
     f'https://api.svc.tools.eqiad1.wikimedia.cloud:30003/jobs/v1/tool/{tool}/jobs',
     params={'include_unset': 'true'},
@@ -31,12 +24,17 @@ now = datetime.now(timezone.utc).replace(tzinfo=None)
 rows = []
 for job in response.json()['jobs']:
     status = job.get('status') or {}
+    # always running jobs have no last or next run
+    last_run, next_run = [
+        datetime.fromisoformat(status[key]).replace(tzinfo=None) if status.get(key) else None
+        for key in ('previous_schedule', 'next_schedule')
+    ]
     rows.append((
         tool, job['name'], job.get('job_type'), job.get('status_short', status.get('short')),
-        to_time(status.get('previous_schedule')), to_time(status.get('next_schedule')), job.get('schedule'), now,
+        last_run, next_run, job.get('schedule'), now,
     ))
 
-# not toolforge.toolsdb(), that would log in as this tool and not as maxtools
+# toolforge.toolsdb() would log in as this tool, we need the maxtools login
 db = pymysql.connect(
     host='tools.db.svc.wikimedia.cloud',
     database='s58018__maxtools_p',
