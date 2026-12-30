@@ -9,6 +9,8 @@ const two = n => String(n).padStart(2, '0');
 // cron times in words, or as they are when it's something unusual
 function words(schedule) {
   if (!schedule) return 'All the time';
+  if (schedule === '@hourly') return 'Every hour';
+  if (schedule === '@daily') return 'Every day';
   const [minute, hour, day, month, weekday, more] = schedule.trim().split(/\s+/);
   const every = part => /^\*\/\d+$/.test(part || '') && +part.slice(2);
   const list = part => /^\d+(,\d+)*$/.test(part || '') && part.split(',');
@@ -44,7 +46,8 @@ const JobTable = {
       { id: 'name', label: 'Job' }, ...(phone.value ? [] : [{ id: 'schedule', label: 'Runs' }]), { id: 'last', label: 'Last run' },
       ...(phone.value ? [] : [{ id: 'next', label: 'Next run' }]), { id: 'status', label: 'Status' }
     ]);
-    const status = row => (row.status === 'unknown' && !row.last ? 'Not run yet' : row.status.charAt(0).toUpperCase() + row.status.slice(1));
+    // toolforge says pending for a job that waits for its next run
+    const status = row => (row.schedule && row.status === 'pending' ? 'Waiting' : row.status.charAt(0).toUpperCase() + row.status.slice(1));
     return { columns, phone, show, status, words };
   },
   template: `
