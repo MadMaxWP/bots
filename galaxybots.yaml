@@ -7,7 +7,7 @@ components:
       repository: https://github.com/MadMaxWP/bots
       ref: build/cleaner
     run:
-      command: python cleaner.py
+      command: python cleaner.py taskstatus
       schedule: '*/5 * * * *'
       mount: all
       timeout: 240
@@ -78,22 +78,11 @@ components:
       emails: onfailure
       retry: 1
       timeout: 21600
-  taskstatus:
+  logrotate:
     component_type: scheduled
     build:
       repository: https://github.com/MadMaxWP/bots
       ref: build/shared-python
-    run:
-      command: python taskstatus.py
-      mount: all
-      schedule: 20 */3 * * *
-      emails: onfailure
-      retry: 1
-      timeout: 21600
-  logrotate:
-    component_type: scheduled
-    build:
-      reuse_from: taskstatus
     run:
       command: python logrotate.py
       mount: all
