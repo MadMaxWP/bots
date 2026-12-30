@@ -1,8 +1,6 @@
 import json
-import os
 import sys
 from datetime import datetime, timezone
-from pathlib import Path
 
 import pywikibot
 import toolforge
@@ -109,7 +107,6 @@ if drafts:
 else:
     text += "'''<span style=\"color:red;\">No drafts eligible for G13 this hour.</span>'''"
 
-Path(os.environ['TOOL_DATA_DIR'], 'g13_report.txt').write_text(text)
 report = pywikibot.Page(site, 'User:DreamRimmer bot II/Reports/G13 eligible drafts')
 report.text = text
 report.save(f'Update G13 reports ({request_link})', minor=False, bot=True)
