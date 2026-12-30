@@ -20,14 +20,20 @@ tool = home.name
 source = 'https://github.com/MadMaxWP/bots'
 maxtools = 'https://maxtools.toolforge.org'
 
+# False hides the logs on all homepages. for one bot change its 'logs' below,
+# for one task add logs: false in tasks.yaml
+show_logs = True
+
 bots = {
     'baranbot': {
         'name': 'DreamRimmer bot',
+        'logs': True,
         'wikis': {'English Wikipedia': 'en.wikipedia.org', 'Meta-Wiki': 'meta.wikimedia.org'},
         'moved': [('Anti-vandalism statistics', '', f'{maxtools}/tools/avs/')],
     },
     'galaxybots': {
         'name': 'DreamRimmer bot II',
+        'logs': True,
         'wikis': {'English Wikipedia': 'en.wikipedia.org'},
         'moved': [
             ('G13 eligible drafts', 'g13reports', f'{maxtools}/reports/g13/'),
@@ -36,6 +42,7 @@ bots = {
     },
     'barantask': {
         'name': 'DreamRimmer bot III',
+        'logs': True,
         'wikis': {'Turkish Wikipedia': 'tr.wikipedia.org'},
         'moved': [],
     },
@@ -111,15 +118,24 @@ def load_logs(name):
 
 # asks toolforge once a minute at most, however many people have the page open
 def live_jobs():
-    with lock:
-        if time.time() - last['at'] > 60:
-            last['at'] = time.time()
-            try:
-                last['jobs'] = load_jobs()
-            except (requests.RequestException, OSError, ValueError, KeyError) as error:
-                app.logger.warning('could not load the jobs: %s', error)
-                last['jobs'] = None
+    # someone else is already asking, use what we have
+    if not lock.acquire(blocking=False):
         return last['at'], last['jobs']
+    try:
+        if time.time() - last['at'] > 60:
+            try:
+                jobs = load_jobs()
+            except (requests.RequestException, OSError, ValueError, KeyError, TypeError) as error:
+                app.logger.warning('could not load the jobs: %s', error)
+                jobs = None
+            last.update(at=time.time(), jobs=jobs)
+        return last['at'], last['jobs']
+    finally:
+        lock.release()
+
+
+def has_logs(name):
+    return show_logs and bot['logs'] and tasks.get(name, {}).get('logs', True)
 
 
 def make_row(name, job):
@@ -135,6 +151,7 @@ def make_row(name, job):
         'own': bool(task) and not code.startswith('shared/'),
         'schedule': (job or {}).get('schedule') or task.get('schedule', ''),
         'status': status.get('short') or '',
+        'logs': has_logs(name),
         'last': status.get('previous_schedule'),
         'next': status.get('next_schedule'),
     }
@@ -156,25 +173,31 @@ def index():
 @app.get('/api/jobs')
 def jobs():
     checked, found = live_jobs()
+    if not checked:
+        return jsonify(error='Busy, please try again.'), 503
     names = [*tasks, *sorted(set(found or {}) - set(tasks))]
     return jsonify(checked=int(checked), live=found is not None, jobs=[make_row(name, (found or {}).get(name)) for name in names])
 
 
 @app.get('/api/logs/<name>')
 def logs(name):
-    if name not in tasks and name not in (live_jobs()[1] or {}):
+    if not has_logs(name) or (name not in tasks and name not in (live_jobs()[1] or {})):
         abort(404)
-    with log_lock:
-        at, lines = saved_logs.get(name, (0, None))
-        if time.time() - at > 30:
-            try:
+    at, lines = saved_logs.get(name, (0, None))
+    if time.time() - at > 30:
+        # one at a time, so many visitors can't block the page. the browser asks again
+        if not log_lock.acquire(blocking=False):
+            return jsonify(error='Busy, please try again.'), 503
+        try:
+            at, lines = saved_logs.get(name, (0, None))
+            if time.time() - at > 30:
                 lines = load_logs(name)
-            except (requests.RequestException, OSError, ValueError, KeyError, TypeError) as error:
-                app.logger.warning('could not load the logs of %s: %s', name, error)
-                lines = None
-                if getattr(getattr(error, 'response', None), 'status_code', None) == 404:
-                    lines = []
-            saved_logs[name] = (time.time(), lines)
+        except (requests.RequestException, OSError, ValueError, KeyError, TypeError) as error:
+            app.logger.warning('could not load the logs of %s: %s', name, error)
+            lines = [] if getattr(getattr(error, 'response', None), 'status_code', None) == 404 else None
+        finally:
+            log_lock.release()
+        saved_logs[name] = (time.time(), lines)
     if lines is None:
         return jsonify(error='Toolforge did not answer.'), 502
     return jsonify(lines=lines)

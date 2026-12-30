@@ -41,11 +41,12 @@ const JobTable = {
   props: { jobs: Array, caption: String },
   emits: ['logs'],
   components: { CdxButton, CdxTable },
-  setup() {
+  setup(props) {
     // on phones the schedule goes under the name
     const columns = computed(() => [
       { id: 'name', label: 'Job' }, ...(phone.value ? [] : [{ id: 'schedule', label: 'Runs' }]), { id: 'last', label: 'Last run' },
-      ...(phone.value ? [] : [{ id: 'next', label: 'Next run' }]), { id: 'status', label: 'Status' }, { id: 'logs', label: 'Logs' }
+      ...(phone.value ? [] : [{ id: 'next', label: 'Next run' }]), { id: 'status', label: 'Status' },
+      ...(props.jobs.some(job => job.logs) ? [{ id: 'logs', label: 'Logs' }] : [])
     ]);
     // toolforge says pending for a job that waits for its next run
     const status = row => (row.schedule && row.status === 'pending' ? 'Waiting' : row.status.charAt(0).toUpperCase() + row.status.slice(1));
@@ -62,9 +63,20 @@ const JobTable = {
   <template #item-last="{ item }"><span :class="{ nw: !phone }">{{ show(item) }}</span></template>
   <template #item-next="{ item }"><span class="nw">{{ show(item) }}</span></template>
   <template #item-status="{ row }"><span class="nw" :class="{ bad: row.status === 'failed' }">{{ status(row) }}</span></template>
-  <template #item-logs="{ row }"><cdx-button size="small" :aria-label="'Logs of ' + row.name" @click="$emit('logs', row.name)">Show</cdx-button></template>
+  <template #item-logs="{ row }"><cdx-button v-if="row.logs" size="small" :aria-label="'Logs of ' + row.name" @click="$emit('logs', row.name)">Show</cdx-button></template>
 </cdx-table>`
 };
+
+// 503 means it's already loading for someone else, so ask again
+async function load(url) {
+  for (let i = 0; i < 20; i++) {
+    const r = await fetch(url);
+    if (r.ok) return r.json();
+    if (r.status !== 503) break;
+    await new Promise(done => { setTimeout(done, 1500); });
+  }
+  throw new Error(url);
+}
 
 const LogDialog = {
   props: { name: String },
@@ -73,7 +85,7 @@ const LogDialog = {
   setup(props) {
     const lines = ref(null), error = ref(''), end = ref(null);
     const stamp = at => new Date(at).toISOString().slice(0, 19).replace('T', ' ');
-    fetch('/api/logs/' + encodeURIComponent(props.name)).then(r => (r.ok ? r.json() : Promise.reject())).then(async found => {
+    load('/api/logs/' + encodeURIComponent(props.name)).then(async found => {
       lines.value = found.lines;
       await nextTick();
       end.value?.scrollIntoView({ block: 'end' });
@@ -93,7 +105,7 @@ const App = {
   components: { LogDialog, CdxMessage, CdxProgressIndicator, JobTable },
   setup() {
     const data = ref(null), error = ref(''), log = ref('');
-    fetch('/api/jobs').then(r => (r.ok ? r.json() : Promise.reject())).then(found => { data.value = found; })
+    load('/api/jobs').then(found => { data.value = found; })
       .catch(() => { error.value = 'The jobs could not be loaded. Please reload the page.'; });
     const own = computed(() => data.value.jobs.filter(job => job.own));
     const other = computed(() => data.value.jobs.filter(job => !job.own));

@@ -44,6 +44,10 @@ Add a line to `wikis` of the bot in `shared/web/app.py`:
 
     'Hindi Wikipedia': 'hi.wikipedia.org',
 
+## Logs on the homepage
+
+To hide them everywhere set `show_logs = False` in `shared/web/app.py`, for one bot set its `'logs': False` there, and for one task add `logs: false` in `tasks.yaml`.
+
 ## New tool
 
 1. `tasks.yaml`: add the tool with its tasks, and copy `web`, `taskstatus` and `logrotate` from another one.

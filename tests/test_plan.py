@@ -36,6 +36,8 @@ a:
         self.assertEqual(parts['one']['run']['command'], 'env PYWIKIBOT_DIR=/data/project/a python one.py')
         self.assertEqual(parts['three']['run'], {'command': 'node three.js', 'mount': 'all', 'port': 8000, 'publish': '/'})
         self.assertEqual(parts['two']['run']['command'], 'env PYWIKIBOT_DIR=/data/project/a python limit.py two 100 two.py')
+        self.assertEqual(parts['one']['run']['timeout'], 21600)
+        self.assertNotIn('timeout', parts['three']['run'])
         self.assertEqual(parts['two']['build'], {'reuse_from': 'one'})
         self.assertEqual(parts['three']['component_type'], 'continuous')
 
@@ -51,6 +53,7 @@ a:
             'x: {enabled: true, code: a/py, run: x, timeout: 5}',
             'x: {enabled: false, shedule: "@daily"}',
             'x: {enabled: true, code: a/py, run: x, publish: /}',
+            'x: {enabled: true, code: a/py, run: x, logs: "no"}',
             'x: {enabled: true, code: a/py, run: python x.py, edits: many}',
             'x: {enabled: true, code: a/js, run: node x.js, edits: 100}',
             'x: {enabled: true, code: a/py, run: x, port: 8000, schedule: "@daily"}',

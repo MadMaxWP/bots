@@ -8,7 +8,7 @@ name_rule = re.compile(r'[a-z0-9]([-a-z0-9]*[a-z0-9])?([.][a-z0-9]([-a-z0-9]*[a-
 languages = {'requirements.txt': 'python', 'composer.json': 'php', 'package.json': 'node'}
 allowed = {
     'enabled', 'about', 'page', 'code', 'run', 'schedule', 'mount', 'memory', 'cpu', 'emails', 'timeout', 'retry',
-    'replicas', 'port', 'publish', 'health_check_http', 'edits',
+    'replicas', 'port', 'publish', 'health_check_http', 'edits', 'logs',
 }
 only_scheduled = {'timeout', 'retry'}
 only_continuous = {'replicas', 'port', 'publish', 'health_check_http'}
@@ -39,6 +39,8 @@ def check_task(tool, name, task, base):
         raise BadTasks(f'{where}: timeout and retry need a schedule')
     if 'schedule' in task and (wrong := only_continuous & set(task)):
         raise BadTasks(f'{where}: {", ".join(sorted(wrong))} is not for scheduled tasks')
+    if not isinstance(task.get('logs', True), bool):
+        raise BadTasks(f'{where}: logs must be true or false')
     if 'publish' in task and 'port' not in task:
         raise BadTasks(f'{where}: publish needs a port')
     if not str(task.get('page', 'https://')).startswith('https://'):
@@ -130,6 +132,9 @@ def config(tool, tasks, known, repo, base=root):
             if key in task:
                 run[key] = str(task[key]) if key in ('memory', 'cpu') else task[key]
         kind = 'scheduled' if 'schedule' in task else 'continuous'
+        # a stuck job would keep the next runs from starting
+        if kind == 'scheduled':
+            run.setdefault('timeout', 6 * 3600)
         components[name] = {'component_type': kind, 'build': build, 'run': run}
     return {
         'config_version': 'v1',
