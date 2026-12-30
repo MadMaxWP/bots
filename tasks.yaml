@@ -6,6 +6,8 @@ baranbot:
 
   chartupdate:
     enabled: false
+    code: baranbot/python
+    run: python chartupdate.py
     schedule: "30 1 * * *"
 
   deorphanfiles:
@@ -71,6 +73,8 @@ baranbot:
 
   taskstatus:
     enabled: false
+    code: shared/taskstatus
+    run: python taskstatus.py
     schedule: "20 */3 * * *"
 
 # DreamRimmer bot II
@@ -97,6 +101,8 @@ galaxybots:
 
   taskstatus:
     enabled: false
+    code: shared/taskstatus
+    run: python taskstatus.py
     schedule: "20 */3 * * *"
 
 # DreamRimmer bot III
@@ -108,18 +114,14 @@ barantask:
     schedule: "*/10 * * * *"
     mount: none
 
-  afcchart:
-    enabled: false
-    schedule: "30 0 * * *"
-
-  nppchart:
-    enabled: false
-    schedule: "30 0 * * 1"
-
   taskstatus:
     enabled: false
+    code: shared/taskstatus
+    run: python taskstatus.py
     schedule: "20 */3 * * *"
 
   trwikisandbox:
     enabled: false
+    code: barantask/python
+    run: python trwikisandbox.py
     schedule: "0 */6 * * *"
