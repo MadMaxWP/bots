@@ -93,6 +93,8 @@ baranbot:
 galaxybots:
   afcreports:
     enabled: false
+    code: galaxybots/python
+    run: python afcreports.py
     schedule: "30 0,12 * * *"
     emails: onfailure
     retry: 1
@@ -102,12 +104,6 @@ galaxybots:
     code: galaxybots/python
     run: python dbreports.py
     schedule: "30 23 * * 0"
-    emails: onfailure
-    retry: 1
-
-  fldbreport:
-    enabled: false
-    schedule: "15 1 * * 1"
     emails: onfailure
     retry: 1
 
