@@ -162,7 +162,7 @@ baranbot:
 
   rfdlog:
     enabled: true
-    about: Removes a day from Redirects for discussion when all its discussions are closed or relisted.
+    about: Removes finished days from Redirects for discussion, and adds them back if a discussion is reopened.
     page: https://en.wikipedia.org/wiki/Wikipedia:Redirects_for_discussion
     switch: https://en.wikipedia.org/wiki/User:DreamRimmer_bot/Switch/rfdlog
     code: baranbot/python
