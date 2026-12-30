@@ -1,0 +1,125 @@
+# DreamRimmer bot
+baranbot:
+  afd:
+    enabled: false
+    schedule: "@hourly"
+
+  chartupdate:
+    enabled: false
+    schedule: "30 1 * * *"
+
+  deorphanfiles:
+    enabled: false
+    schedule: "35 8 * * 2"
+
+  discordrename:
+    enabled: false
+
+  disrc:
+    enabled: false
+
+  ew:
+    enabled: false
+    schedule: "*/15 * * * *"
+
+  globalrenamestats:
+    enabled: false
+    schedule: "30 1 * * *"
+
+  gsstats:
+    enabled: false
+    schedule: "30 0 * * *"
+
+  gsuser-config:
+    enabled: false
+    schedule: "15 0 */2 * *"
+
+  metaadminstats:
+    enabled: false
+    schedule: "0 */12 * * *"
+
+  metaadminstats2:
+    enabled: false
+    schedule: "25 11 * * *"
+
+  nppdiscordrolebot:
+    enabled: false
+
+  orphanfiles:
+    enabled: false
+    schedule: "30 4 * * 1"
+
+  redirect-patroller:
+    enabled: false
+    schedule: "*/15 * * * *"
+
+  repeatgspage:
+    enabled: false
+    schedule: "35 0,12 * * *"
+
+  srparchive:
+    enabled: false
+    schedule: "5,25,45 * * * *"
+
+  tabot:
+    enabled: false
+    schedule: "20 * * * *"
+
+  tacommons:
+    enabled: false
+    schedule: "20 * * * *"
+
+  taskstatus:
+    enabled: false
+    schedule: "20 */3 * * *"
+
+# DreamRimmer bot II
+galaxybots:
+  afcreports:
+    enabled: false
+    schedule: "30 0,12 * * *"
+
+  dbreports:
+    enabled: false
+    schedule: "30 23 * * 0"
+
+  fldbreport:
+    enabled: false
+    schedule: "15 1 * * 1"
+
+  g13reports:
+    enabled: false
+    schedule: "22 * * * *"
+
+  prodsummary:
+    enabled: false
+    schedule: "20 */2 * * *"
+
+  taskstatus:
+    enabled: false
+    schedule: "20 */3 * * *"
+
+# DreamRimmer bot III
+barantask:
+  deploytest:
+    enabled: true
+    code: barantask/deploytest
+    run: python deploytest.py
+    schedule: "*/10 * * * *"
+    mount: none
+
+  afcchart:
+    enabled: false
+    schedule: "30 0 * * *"
+
+  nppchart:
+    enabled: false
+    schedule: "30 0 * * 1"
+
+  taskstatus:
+    enabled: false
+    schedule: "20 */3 * * *"
+
+  trwikisandbox:
+    enabled: false
+    schedule: "0 */6 * * *"
