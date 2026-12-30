@@ -61,11 +61,12 @@ all_drafts = f"""
     AND {old_page}
     ORDER BY title
 """
-# drafts that were deleted and restored once are left alone
+# leave drafts alone for 6 months after they are restored
 restored_drafts = """
     SELECT DISTINCT CONCAT(IF(log_namespace = 2, 'User:', 'Draft:'), REPLACE(log_title, '_', ' '))
     FROM logging
     WHERE log_type = 'delete' AND log_action = 'restore' AND log_namespace IN (2, 118)
+    AND log_timestamp > DATE_FORMAT(NOW() - INTERVAL 6 MONTH, '%Y%m%d%H%i%s')
 """
 
 with toolforge.connect('enwiki') as db, db.cursor() as cursor:
