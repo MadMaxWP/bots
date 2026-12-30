@@ -1,6 +1,6 @@
 mwparserfromhell==0.7.3
 phpserialize==1.3
 pymysql==1.2.4
-pywikibot==11.10.0
+pywikibot[mwoauth]==11.10.0
 requests==2.34.2
 toolforge==6.1.0
