@@ -8,7 +8,7 @@ name_rule = re.compile(r'[a-z0-9]([-a-z0-9]*[a-z0-9])?([.][a-z0-9]([-a-z0-9]*[a-
 languages = {'requirements.txt': 'python', 'composer.json': 'php', 'package.json': 'node'}
 allowed = {
     'enabled', 'about', 'page', 'code', 'run', 'schedule', 'mount', 'memory', 'cpu', 'emails', 'timeout', 'retry',
-    'replicas', 'port', 'publish', 'health_check_http', 'edits', 'logs', 'switch',
+    'replicas', 'port', 'publish', 'health_check_http', 'edits', 'days', 'logs', 'switch',
 }
 only_scheduled = {'timeout', 'retry'}
 only_continuous = {'replicas', 'port', 'publish', 'health_check_http'}
@@ -51,6 +51,13 @@ def check_task(tool, name, task, base):
             raise BadTasks(f'{where}: switch must be the full link of a page')
         if not task['run'].startswith('python '):
             raise BadTasks(f'{where}: switch only works for python')
+    if 'days' in task:
+        if 'schedule' not in task:
+            raise BadTasks(f'{where}: days needs a schedule')
+        if type(task['days']) is not int or task['days'] < 1:
+            raise BadTasks(f'{where}: days must be a number')
+        if not task['run'].startswith('python ') or task.get('mount', 'all') != 'all':
+            raise BadTasks(f'{where}: days only works for python with mount all')
     if 'edits' in task:
         if 'schedule' not in task:
             raise BadTasks(f'{where}: edits needs a schedule')
@@ -100,7 +107,7 @@ def codes(tools):
 
 # tasks that go through start.py
 def starter(task):
-    return 'switch' in task or 'edits' in task
+    return bool({'switch', 'edits', 'days'} & set(task))
 
 
 def uses_pywikibot(folder):
@@ -139,6 +146,8 @@ def config(tool, tasks, known, repo, base=root):
                 extra += f' --switch {task["switch"]}'
             if 'edits' in task:
                 extra += f' --edits {task["edits"]}'
+            if 'days' in task:
+                extra += f' --days {task["days"]}'
             if 'schedule' not in task:
                 extra += ' --always'
             run['command'] = f'python start.py --name {name}{extra} {task["run"].removeprefix("python ")}'

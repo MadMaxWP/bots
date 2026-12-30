@@ -25,7 +25,7 @@ class PlanTest(unittest.TestCase):
         tasks = self.load('''
 a:
   one: {enabled: true, code: a/py, run: python one.py, schedule: "@hourly"}
-  two: {enabled: true, code: a/py, run: python two.py, schedule: "@daily", edits: 100}
+  two: {enabled: true, code: a/py, run: python two.py, schedule: "@daily", edits: 100, days: 7}
   three: {enabled: true, code: a/js, run: node three.js, about: Third., port: 8000, publish: /}
   four: {enabled: true, code: a/py, run: python four.py x, switch: https://w.org/wiki/User:A/B}
   quiet: {enabled: false}
@@ -36,7 +36,7 @@ a:
         self.assertEqual(parts['one']['build']['ref'], 'build/a-py')
         self.assertEqual(parts['one']['run']['command'], 'env PYWIKIBOT_DIR=/data/project/a python one.py')
         self.assertEqual(parts['three']['run'], {'command': 'node three.js', 'mount': 'all', 'port': 8000, 'publish': '/'})
-        self.assertEqual(parts['two']['run']['command'], 'env PYWIKIBOT_DIR=/data/project/a python start.py --name two --edits 100 two.py')
+        self.assertEqual(parts['two']['run']['command'], 'env PYWIKIBOT_DIR=/data/project/a python start.py --name two --edits 100 --days 7 two.py')
         self.assertEqual(parts['one']['run']['timeout'], 21600)
         self.assertNotIn('timeout', parts['three']['run'])
         self.assertTrue(parts['four']['run']['command'].endswith(
@@ -59,6 +59,8 @@ a:
             'x: {enabled: true, code: a/py, run: x, publish: /}',
             'x: {enabled: true, code: a/py, run: x, logs: "no"}',
             'x: {enabled: true, code: a/py, run: python x.py, schedule: "@daily", edits: many}',
+            'x: {enabled: true, code: a/py, run: python x.py, schedule: "@daily", days: week}',
+            'x: {enabled: true, code: a/py, run: python x.py, days: 7}',
             'x: {enabled: true, code: a/py, run: python x.py, switch: User:A/B}',
             'x: {enabled: true, code: a/js, run: node x.js, switch: "https://w.org/wiki/A"}',
             'x: {enabled: true, code: a/js, run: node x.js, schedule: "@daily", edits: 100}',

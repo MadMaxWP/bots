@@ -20,7 +20,7 @@
     retry: 1
 ```
 
-5. In trial? Add `edits: 100`. It stops after 100 edits, remove the line when approved.
+5. In trial? Add `edits: 100` or `days: 7`. It stops after 100 edits, or 7 days after its first run. Remove the line when approved.
 6. Push, then see `toolforge jobs logs mytask` after the first run.
 
 `schedule` is in UTC. Leave out `schedule` and `retry` if it runs all the time, and `page` if there is none.

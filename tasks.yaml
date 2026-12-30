@@ -167,6 +167,7 @@ baranbot:
     switch: https://en.wikipedia.org/wiki/User:DreamRimmer_bot/Switch/rfdlog
     code: baranbot/python
     run: python rfdlog.py
+    days: 7
     schedule: "12,42 * * * *"
     timeout: 3600
     emails: onfailure
@@ -179,6 +180,7 @@ baranbot:
     switch: https://en.wikipedia.org/wiki/User:DreamRimmer_bot/Switch/rfdsubpage
     code: baranbot/python
     run: python rfdsubpage.py
+    days: 7
     schedule: "1 * * * *"
     timeout: 3600
     emails: onfailure
