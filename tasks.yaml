@@ -160,6 +160,18 @@ baranbot:
     emails: onfailure
     retry: 1
 
+  rfdlog:
+    enabled: true
+    about: Removes a day from Redirects for discussion when all its discussions are closed or relisted.
+    page: https://en.wikipedia.org/wiki/Wikipedia:Redirects_for_discussion
+    switch: https://en.wikipedia.org/wiki/User:DreamRimmer_bot/Switch/rfdlog
+    code: baranbot/python
+    run: python rfdlog.py
+    schedule: "12,42 * * * *"
+    timeout: 3600
+    emails: onfailure
+    retry: 1
+
   srparchive:
     enabled: true
     about: Archives closed requests for permissions.
