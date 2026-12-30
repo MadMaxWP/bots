@@ -212,19 +212,19 @@ barantask:
     mount: none
 
   taskstatus:
-    enabled: false
+    enabled: true
     code: shared/python
     run: python taskstatus.py
     schedule: "20 */3 * * *"
 
   logrotate:
-    enabled: false
+    enabled: true
     code: shared/python
     run: python logrotate.py
     schedule: "40 2 * * *"
 
   trwikisandbox:
-    enabled: false
+    enabled: true
     code: barantask/python
     run: python trwikisandbox.py
     schedule: "0 */6 * * *"
