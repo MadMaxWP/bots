@@ -12,6 +12,19 @@ components:
       mount: all
       timeout: 240
       emails: none
+  web:
+    component_type: continuous
+    build:
+      repository: https://github.com/MadMaxWP/bots
+      ref: build/shared-web
+    run:
+      command: gunicorn --bind 0.0.0.0:8000 --workers 1 --threads 8 --timeout 60 app:app
+      mount: all
+      memory: 512Mi
+      cpu: '0.5'
+      port: 8000
+      publish: /
+      health_check_http: /healthz
   afcreports:
     component_type: scheduled
     build:

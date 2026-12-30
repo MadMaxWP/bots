@@ -19,13 +19,15 @@
   "srparchive",
   "tabot",
   "tacommons",
-  "taskstatus"
+  "taskstatus",
+  "web"
  ],
  "barantask": [
   "deploytest",
   "logrotate",
   "taskstatus",
-  "trwikisandbox"
+  "trwikisandbox",
+  "web"
  ],
  "galaxybots": [
   "afcreports",
@@ -33,6 +35,7 @@
   "g13reports",
   "logrotate",
   "prodsummary",
-  "taskstatus"
+  "taskstatus",
+  "web"
  ]
 }
