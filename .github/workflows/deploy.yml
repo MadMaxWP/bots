@@ -1,0 +1,55 @@
+name: deploy
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-${{ github.event_name == 'pull_request' && github.ref || 'main' }}
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - run: pip install pyyaml
+      - run: python scripts/plan.py
+      - run: python -m unittest discover tests
+      - name: look for syntax errors
+        run: |
+          python -m compileall -q .
+          git ls-files -z '*.php' | xargs -0 -r -n1 php -l
+          git ls-files -z '*.js' '*.mjs' '*.cjs' | xargs -0 -r -n1 node --check
+
+  deploy:
+    needs: check
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GIT_AUTHOR_NAME: github-actions
+      GIT_AUTHOR_EMAIL: actions@users.noreply.github.com
+      GIT_COMMITTER_NAME: github-actions
+      GIT_COMMITTER_EMAIL: actions@users.noreply.github.com
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - run: pip install pyyaml
+      - run: python scripts/publish.py
+      - run: python scripts/deploy.py
+        env:
+          BARANBOT_TOKEN: ${{ secrets.BARANBOT_TOKEN }}
+          GALAXYBOTS_TOKEN: ${{ secrets.GALAXYBOTS_TOKEN }}
+          BARANTASK_TOKEN: ${{ secrets.BARANTASK_TOKEN }}
