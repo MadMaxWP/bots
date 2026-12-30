@@ -1,0 +1,12 @@
+__pycache__/
+node_modules/
+vendor/
+.venv/
+.env
+.kube/
+.toolskube/
+user-password.py
+user-config.py
+replica.my.cnf
+.my.cnf
+*.log
