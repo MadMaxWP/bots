@@ -1,0 +1,54 @@
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / 'scripts'))
+import plan
+
+
+class PlanTest(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.base = Path(folder.name)
+        for code, file in (('a/py', 'requirements.txt'), ('a/php', 'composer.json'), ('a/js', 'package.json')):
+            (self.base / code).mkdir(parents=True)
+            (self.base / code / file).touch()
+
+    def load(self, text):
+        (self.base / 'tasks.yaml').write_text(text)
+        return plan.load(self.base)
+
+    def test_config(self):
+        tasks = self.load('''
+a:
+  one: {enabled: true, code: a/py, run: python one.py, schedule: "@hourly"}
+  two: {enabled: true, code: a/py, run: python two.py, schedule: "@daily"}
+  three: {enabled: true, code: a/js, run: node three.js}
+  quiet: {enabled: false}
+''')['a']
+        parts = plan.config('a', tasks, ['gone', 'one', 'quiet'], 'me/bots')['components']
+        self.assertEqual(list(parts), ['cleaner', 'one', 'two', 'three'])
+        self.assertEqual(parts['cleaner']['run']['command'], 'python cleaner.py gone quiet')
+        self.assertEqual(parts['one']['build']['ref'], 'build/a-py')
+        self.assertEqual(parts['two']['build'], {'reuse_from': 'one'})
+        self.assertEqual(parts['three']['component_type'], 'continuous')
+
+    def test_bad(self):
+        for task in (
+            'Afd: {enabled: false}',
+            'off: {enabled: false}',
+            'cleaner: {enabled: false}',
+            'x: {enabled: "yes"}',
+            'x: {enabled: true}',
+            'x: {enabled: true, code: a/no, run: x}',
+            'x: {enabled: true, code: ../a, run: x}',
+            'x: {enabled: true, code: a/py, run: x, timeout: 5}',
+            'x: {enabled: false, shedule: "@daily"}',
+        ):
+            with self.subTest(task), self.assertRaises(plan.BadTasks):
+                self.load('a:\n  ' + task)
+
+    def test_real_file(self):
+        plan.codes(plan.load())
