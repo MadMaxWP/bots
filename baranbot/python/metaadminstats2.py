@@ -37,6 +37,7 @@ shown_on = {
 }
 admins = {user['name'] for user in site.allusers(group=['sysop', 'steward'])}
 
+texts = {}
 with toolforge.connect('metawiki') as db, db.cursor() as cursor:
     for user in sorted(shown_on & admins):
         cursor.execute("""
@@ -62,9 +63,10 @@ with toolforge.connect('metawiki') as db, db.cursor() as cursor:
                 if kind == wanted and wanted_action in (None, action)
             )
             text += f'|{field}={total}\n'
-        text += '|style={{{style|}}}}}'
+        texts[user] = text + '|style={{{style|}}}}}'
 
-        page = pywikibot.Page(site, f'Template:Adminstats/{user}')
-        if page.text.strip() != text:
-            page.text = text
-            page.save('Updating Adminstats (bot)', minor=True)
+for user, text in texts.items():
+    page = pywikibot.Page(site, f'Template:Adminstats/{user}')
+    if page.text.strip() != text:
+        page.text = text
+        page.save('Updating Adminstats (bot)', minor=True)
