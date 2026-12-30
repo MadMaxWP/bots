@@ -1,0 +1,31 @@
+# bots
+
+Code of [DreamRimmer bot](https://en.wikipedia.org/wiki/User:DreamRimmer_bot), [DreamRimmer bot II](https://en.wikipedia.org/wiki/User:DreamRimmer_bot_II) and [DreamRimmer bot III](https://en.wikipedia.org/wiki/User:DreamRimmer_bot_III). They run on Toolforge.
+
+| Bot | Tool |
+|---|---|
+| DreamRimmer bot | baranbot |
+| DreamRimmer bot II | galaxybots |
+| DreamRimmer bot III | barantask |
+
+All tasks are in `tasks.yaml`. A push to main puts the changes live.
+
+```yaml
+baranbot:
+  afd:
+    enabled: true
+    code: baranbot/python
+    run: python afd.py
+    schedule: "@hourly"
+```
+
+- `enabled: false` stops the task and deletes its job. `true` brings it back.
+- Removing the task from the file deletes its job too.
+- No `schedule` means the task runs all the time.
+- `code` is the folder of the script. It needs `requirements.txt` for Python, `composer.json` for PHP or `package.json` for Node.js.
+- Tasks can share a folder. A task that runs all the time is better in its own folder, or it restarts with every change there.
+- Optional: `memory`, `cpu`, `timeout`, `retry`, `emails`, `replicas`, `mount`.
+
+It can take 5 minutes for a job to be deleted.
+
+Passwords are not here. They are in the envvars of each tool.
