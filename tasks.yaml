@@ -155,7 +155,7 @@ baranbot:
 # DreamRimmer bot II
 galaxybots:
   afcreports:
-    enabled: false
+    enabled: true
     code: galaxybots/python
     run: python afcreports.py
     schedule: "30 0,12 * * *"
@@ -163,7 +163,7 @@ galaxybots:
     retry: 1
 
   dbreports:
-    enabled: false
+    enabled: true
     code: galaxybots/python
     run: python dbreports.py
     schedule: "30 23 * * 0"
@@ -171,7 +171,7 @@ galaxybots:
     retry: 1
 
   g13reports:
-    enabled: false
+    enabled: true
     code: galaxybots/python
     run: python g13reports.py
     schedule: "22 * * * *"
@@ -179,7 +179,7 @@ galaxybots:
     retry: 1
 
   prodsummary:
-    enabled: false
+    enabled: true
     code: galaxybots/python
     run: python prodsummary.py
     schedule: "20 */2 * * *"
@@ -187,7 +187,7 @@ galaxybots:
     retry: 1
 
   taskstatus:
-    enabled: false
+    enabled: true
     code: shared/python
     run: python taskstatus.py
     schedule: "20 */3 * * *"
@@ -195,7 +195,7 @@ galaxybots:
     retry: 1
 
   logrotate:
-    enabled: false
+    enabled: true
     code: shared/python
     run: python logrotate.py
     schedule: "40 2 * * *"
