@@ -21,6 +21,7 @@ baranbot:
     switch: https://en.wikipedia.org/wiki/User:DreamRimmer_bot/Switch/afd
     code: baranbot/python
     run: python afd.py
+    brfa: https://en.wikipedia.org/wiki/Wikipedia:Bots/Requests_for_approval/DreamRimmer_bot_8
     schedule: "@hourly"
     max_edits: 20
     timeout: 3600
@@ -34,6 +35,7 @@ baranbot:
     switch: https://commons.wikimedia.org/wiki/User:DreamRimmer_bot/Switch/nppchart
     code: baranbot/python
     run: python nppchart.py
+    brfa: https://en.wikipedia.org/wiki/Wikipedia:Bots/Requests_for_approval/BaranBOT_3
     schedule: "30 1 * * *"
     max_edits: 10
     emails: onfailure
@@ -46,8 +48,23 @@ baranbot:
     switch: https://commons.wikimedia.org/wiki/User:DreamRimmer_bot/Switch/afcchart
     code: baranbot/python
     run: python afcchart.py
+    brfa: https://en.wikipedia.org/wiki/Wikipedia:Bots/Requests_for_approval/BaranBOT_5
     schedule: "35 1 * * *"
     max_edits: 10
+    emails: onfailure
+    retry: 1
+
+  brfatable:
+    enabled: true
+    about: Keeps the table of bot tasks up to date with their requests for approval.
+    page: https://en.wikipedia.org/wiki/User:DreamRimmer_bot/tasks
+    switch: https://en.wikipedia.org/wiki/User:DreamRimmer_bot/Switch/brfatable
+    code: baranbot/python
+    run: python brfatable.py
+    brfa: exempt
+    schedule: "50 * * * *"
+    max_edits: 5
+    timeout: 3600
     emails: onfailure
     retry: 1
 
@@ -74,6 +91,7 @@ baranbot:
     switch: https://en.wikipedia.org/wiki/User:DreamRimmer_bot/Switch/ew
     code: baranbot/python
     run: python ew.py
+    brfa: exempt
     schedule: "*/15 * * * *"
     max_edits: 5
     timeout: 3600
@@ -152,6 +170,7 @@ baranbot:
     switch: https://en.wikipedia.org/wiki/User:DreamRimmer_bot/Switch/redirect-patroller
     code: baranbot/python
     run: python redirectpatroller.py
+    brfa: https://en.wikipedia.org/wiki/Wikipedia:Bots/Requests_for_approval/DreamRimmer_bot
     schedule: "*/15 * * * *"
     timeout: 3600
     emails: onfailure
@@ -263,6 +282,7 @@ galaxybots:
     switch: https://en.wikipedia.org/wiki/User:DreamRimmer_bot_II/Switch/afcreports
     code: galaxybots/python
     run: python afcreports.py
+    brfa: exempt
     schedule: "30 0,12 * * *"
     max_edits: 5
     emails: onfailure
@@ -275,6 +295,7 @@ galaxybots:
     switch: https://en.wikipedia.org/wiki/User:DreamRimmer_bot_II/Switch/dbreports
     code: galaxybots/python
     run: python dbreports.py
+    brfa: https://en.wikipedia.org/wiki/Wikipedia:Bots/Requests_for_approval/GalaxyBot
     schedule: "30 23 * * 0"
     max_edits: 30
     emails: onfailure
@@ -287,6 +308,7 @@ galaxybots:
     switch: https://en.wikipedia.org/wiki/User:DreamRimmer_bot_II/Switch/g13reports
     code: galaxybots/python
     run: python g13reports.py
+    brfa: https://en.wikipedia.org/wiki/Wikipedia:Bots/Requests_for_approval/DreamRimmer_bot_II_3
     schedule: "22 * * * *"
     timeout: 3600
     emails: onfailure
@@ -299,6 +321,7 @@ galaxybots:
     switch: https://en.wikipedia.org/wiki/User:DreamRimmer_bot_II/Switch/prodsummary
     code: galaxybots/python
     run: python prodsummary.py
+    brfa: exempt
     schedule: "20 */2 * * *"
     max_edits: 5
     emails: onfailure

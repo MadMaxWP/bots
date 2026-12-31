@@ -54,8 +54,8 @@ def check_task(tool, name, task, base):
             raise BadTasks(f'{where}: switch must be the full link of a page')
         if not task['run'].startswith('python '):
             raise BadTasks(f'{where}: switch only works for python')
-    if 'brfa' in task and not switch_rule.fullmatch(str(task['brfa'])):
-        raise BadTasks(f'{where}: brfa must be the full link of a page')
+    if 'brfa' in task and task['brfa'] != 'exempt' and not switch_rule.fullmatch(str(task['brfa'])):
+        raise BadTasks(f'{where}: brfa must be the full link of a page, or exempt')
     if 'days' in task:
         if 'schedule' not in task:
             raise BadTasks(f'{where}: days needs a schedule')
