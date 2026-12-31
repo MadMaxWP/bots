@@ -20,7 +20,7 @@
     retry: 1
 ```
 
-5. In trial? Add `edits: 100` or `days: 7`. It stops after 100 edits, or 7 days after its first run. Add `brfa` with the full link too, then the homepage shows what is left and a list of the edits to paste there. It finds them by the BRFA link in the summary. Remove both lines when approved.
+5. In trial? Add `edits: 100` or `days: 7`. It stops after 100 edits, or 7 days after its first run. Add `brfa` with the full link too, then the homepage shows what is left and a list of the edits to paste there. It finds them by the BRFA link in the summary. Edits on English Wikipedia get the `bot trial` tag. Remove both lines when approved.
 6. Always the same few pages? Add `max_edits: 10`, and a run that makes more edits is stopped. Not for tasks that can get a backlog.
 7. Push, then see its logs on the homepage after the first run.
 
