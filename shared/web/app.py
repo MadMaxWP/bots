@@ -5,13 +5,15 @@ import re
 import secrets
 import threading
 import time
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 import requests
 import urllib3
 import yaml
 from flask import Flask, abort, jsonify, redirect, render_template, send_from_directory
+
+from common import alert, hide, in_words
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
@@ -50,9 +52,11 @@ bots = {
 }
 bot = bots[tool]
 
-# publish.py puts a copy of tasks.yaml next to this file
+# publish.py puts tasks.yaml and common.py next to this file
 tasks_file = next(path for path in (folder / 'tasks.yaml', folder.parent.parent / 'tasks.yaml') if path.exists())
-tasks = {name: task for name, task in yaml.safe_load(tasks_file.read_text())[tool].items() if task['enabled']}
+tasks = yaml.safe_load(tasks_file.read_text())[tool]
+main_switch = tasks.pop('switch', '')
+tasks = {name: task for name, task in tasks.items() if task['enabled']}
 
 cdn = 'https://tools-static.wmflabs.org'
 assets = {
@@ -72,20 +76,10 @@ app = Flask(__name__)
 # file times are all 1980 on the build service, so the links change with the files
 version = hashlib.sha1(b''.join(path.read_bytes() for path in sorted((folder / 'static').iterdir()))).hexdigest()[:10]
 lock = threading.Lock()
-last = {'at': 0, 'jobs': None}
+last = {'at': 0, 'jobs': None, 'runs': {}}
 log_lock = threading.Lock()
+public = re.compile(r'running$|not running|stopped by |toolforge asked|could not read|error: |crashed:|failed after |  \S+\.py line \d')
 saved_logs = {}
-
-# passwords and tokens of the tool, never shown in logs
-hidden = sorted(
-    (value for name, value in os.environ.items() if len(value) > 5 and re.search('TOKEN|KEY|PASSWORD|SECRET|WEBHOOK|_USER$', name)),
-    key=len, reverse=True,
-)
-secret_like = re.compile(
-    r'https?://[^\s/]*discord(?:app)?\.com/api/(?:v\d+/)?webhooks/\S+'
-    r'|(?i:(?:token|password|passwd|secret|api_?key|authorization|cookie)[\'"]?\s*[=:]\s*)\S.*'
-    r'|\b[0-9a-f]{32,}\b'
-)
 
 
 def ask(path, **params):
@@ -104,10 +98,15 @@ def load_jobs():
     return {job['name']: job for job in ask(f'/jobs/v1/tool/{tool}/jobs', include_unset='true').json()['jobs']}
 
 
-def clean(text):
-    for value in hidden:
-        text = text.replace(value, '***')
-    return secret_like.sub('***', text)[:1000]
+# start.py writes how the last run of each task went
+def load_runs():
+    runs = {}
+    for name in tasks:
+        try:
+            runs[name] = json.loads((home / 'state' / f'{name}.json').read_text())
+        except (OSError, ValueError):
+            pass
+    return runs
 
 
 # last 100 lines of a job, like tail. toolforge wants a start time (or it gives one hour
@@ -125,7 +124,7 @@ def load_logs(name):
                 lines = lines or []
                 continue
             problem = problem or error
-            app.logger.warning('logs of %s since %s: %s %s', name, since, error, clean(answer.text[:300]) if answer is not None else '')
+            app.logger.warning('logs of %s since %s: %s %s', name, since, error, hide(answer.text[:300]) if answer is not None else '')
             break
         if len(lines) >= 100:
             break
@@ -143,7 +142,10 @@ def load_logs(name):
                 lines.append(f'{line["datetime"][:19].replace("T", " ")} {line["message"]}')
             except (ValueError, KeyError, TypeError):
                 lines.append(str(line))
-    return [clean(line) for line in lines]
+    # bots that run all the time post in private channels, so only show that they run, and errors
+    if not tasks[name].get('schedule'):
+        lines = [line for line in lines if public.match(line[20:])]
+    return [hide(line)[:1000] for line in lines]
 
 
 # asks toolforge once a minute at most, however many people have the page open
@@ -158,7 +160,7 @@ def live_jobs():
             except (requests.RequestException, OSError, ValueError, KeyError, TypeError) as error:
                 app.logger.warning('could not load the jobs: %s', error)
                 jobs = None
-            last.update(at=time.time(), jobs=jobs)
+            last.update(at=time.time(), jobs=jobs, runs=load_runs())
         return last['at'], last['jobs']
     finally:
         lock.release()
@@ -175,8 +177,11 @@ def make_row(name, job):
     status = (job or {}).get('status') or {}
     code = task.get('code', 'cleaner' if name == 'cleaner' else '')
     script = next((word for word in task.get('run', '').split() if word.endswith(('.py', '.php', '.js'))), '')
+    run = last['runs'].get(name, {}) if task.get('schedule') else {}
     return {
         'name': name,
+        'result': run.get('result', ''),
+        'info': in_words(run.get('made', {})),
         'about': task.get('about', 'Deletes the jobs of removed tasks.' if name == 'cleaner' else ''),
         'page': task.get('page', ''),
         'switch': task.get('switch', ''),
@@ -190,12 +195,35 @@ def make_row(name, job):
     }
 
 
+# a task can also fail before its script starts, then there is no log at all
+def look_for_missing():
+    told = {}
+    while True:
+        time.sleep(600)
+        try:
+            _, found = live_jobs()
+            for name, job in (found or {}).items():
+                due, run = ((job.get('status') or {}).get('previous_schedule'), last['runs'].get(name))
+                if not due or not run or run['result'] == 'running' or told.get(name) == due:
+                    continue
+                planned = datetime.fromisoformat(due).timestamp()
+                if run['start'] < planned - 60 and time.time() - planned > 1800:
+                    told[name] = due
+                    alert(f'**{name}**: did not start at {due[11:16]} UTC\n<https://{tool}.toolforge.org/>')
+        except Exception as error:
+            app.logger.warning('could not look for missing runs: %s', type(error).__name__)
+
+
+threading.Thread(target=look_for_missing, daemon=True).start()
+
+
 @app.get('/')
 def index():
     nonce = secrets.token_urlsafe(16)
     data = {
         'tool': tool, 'name': bot['name'], 'source': source, 'logo': f'/static/logo.svg?{version}',
         'wikis': [{'name': name, 'url': f'https://{host}/wiki/'} for name, host in bot['wikis'].items()],
+        'switch': main_switch,
         'moved': [{'name': name, 'url': url} for name, path, url in bot['moved']],
     }
     return render_template('index.html', assets=assets, data=data, version=version, nonce=nonce), 200, {
