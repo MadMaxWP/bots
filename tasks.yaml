@@ -1,5 +1,8 @@
 # DreamRimmer bot
 baranbot:
+  # false on this page stops all tasks of the bot
+  switch: https://meta.wikimedia.org/wiki/User:DreamRimmer_bot/Switch
+
   web:
     enabled: true
     about: This page.
@@ -19,6 +22,7 @@ baranbot:
     code: baranbot/python
     run: python afd.py
     schedule: "@hourly"
+    max_edits: 20
     timeout: 3600
     emails: onfailure
     retry: 1
@@ -31,6 +35,7 @@ baranbot:
     code: baranbot/python
     run: python nppchart.py
     schedule: "30 1 * * *"
+    max_edits: 10
     emails: onfailure
     retry: 1
 
@@ -42,6 +47,7 @@ baranbot:
     code: baranbot/python
     run: python afcchart.py
     schedule: "35 1 * * *"
+    max_edits: 10
     emails: onfailure
     retry: 1
 
@@ -51,7 +57,6 @@ baranbot:
     switch: https://meta.wikimedia.org/wiki/User:DreamRimmer_bot/Switch/discordrename
     code: baranbot/discordrename
     run: python discordrename.py
-    mount: none
     emails: onfailure
 
   disrc:
@@ -70,6 +75,7 @@ baranbot:
     code: baranbot/python
     run: python ew.py
     schedule: "*/15 * * * *"
+    max_edits: 5
     timeout: 3600
     emails: onfailure
     retry: 1
@@ -82,6 +88,7 @@ baranbot:
     code: baranbot/python
     run: python globalrenamestats.py
     schedule: "30 1 * * *"
+    max_edits: 5
     emails: onfailure
     retry: 1
 
@@ -104,6 +111,7 @@ baranbot:
     code: baranbot/python
     run: python gsuserconfig.py
     schedule: "15 0 */2 * *"
+    max_edits: 5
     emails: onfailure
     retry: 1
 
@@ -115,6 +123,7 @@ baranbot:
     code: baranbot/python
     run: python metaadminstats.py
     schedule: "0 */12 * * *"
+    max_edits: 5
     emails: onfailure
     retry: 1
 
@@ -135,7 +144,6 @@ baranbot:
     switch: https://en.wikipedia.org/wiki/User:DreamRimmer_bot/Switch/nppdiscordrolebot
     code: baranbot/nppdiscordrolebot
     run: python nppdiscordrolebot.py
-    logs: false
 
   redirect-patroller:
     enabled: true
@@ -157,6 +165,7 @@ baranbot:
     code: baranbot/python
     run: python repeatgspage.py
     schedule: "35 0,12 * * *"
+    max_edits: 5
     emails: onfailure
     retry: 1
 
@@ -169,6 +178,7 @@ baranbot:
     run: python rfdlog.py
     days: 7
     schedule: "12,42 * * * *"
+    max_edits: 5
     timeout: 3600
     emails: onfailure
     retry: 1
@@ -182,6 +192,7 @@ baranbot:
     run: python rfdsubpage.py
     days: 7
     schedule: "1 * * * *"
+    max_edits: 10
     timeout: 3600
     emails: onfailure
     retry: 1
@@ -194,6 +205,7 @@ baranbot:
     code: baranbot/python
     run: python srparchive.py
     schedule: "5,25,45 * * * *"
+    max_edits: 10
     timeout: 3600
     emails: onfailure
     retry: 1
@@ -229,6 +241,8 @@ baranbot:
 
 # DreamRimmer bot II
 galaxybots:
+  switch: https://meta.wikimedia.org/wiki/User:DreamRimmer_bot_II/Switch
+
   web:
     enabled: true
     about: This page.
@@ -248,6 +262,7 @@ galaxybots:
     code: galaxybots/python
     run: python afcreports.py
     schedule: "30 0,12 * * *"
+    max_edits: 5
     emails: onfailure
     retry: 1
 
@@ -259,6 +274,7 @@ galaxybots:
     code: galaxybots/python
     run: python dbreports.py
     schedule: "30 23 * * 0"
+    max_edits: 30
     emails: onfailure
     retry: 1
 
@@ -282,6 +298,7 @@ galaxybots:
     code: galaxybots/python
     run: python prodsummary.py
     schedule: "20 */2 * * *"
+    max_edits: 5
     emails: onfailure
     retry: 1
 
@@ -296,6 +313,8 @@ galaxybots:
 
 # DreamRimmer bot III
 barantask:
+  switch: https://meta.wikimedia.org/wiki/User:DreamRimmer_bot_III/Switch
+
   web:
     enabled: true
     about: This page.
@@ -329,3 +348,5 @@ barantask:
     code: barantask/python
     run: python trwikisandbox.py
     schedule: "0 */6 * * *"
+    max_edits: 5
+    retry: 1
