@@ -249,15 +249,16 @@ if options.switch and options.always:
 file = home / 'trials' / options.name
 done = int(file.read_text()) if options.edits and file.exists() else 0
 checked = time.monotonic()
+# the first run of a trial
+first = file.with_name(f'{options.name}.start')
+if (options.edits or options.days) and not first.exists():
+    first.parent.mkdir(exist_ok=True)
+    first.write_text(str(int(time.time())))
 if options.edits and done >= options.edits:
     print(f'the trial is over, {done} edits done')
     save('off')
     sys.exit()
 if options.days:
-    first = file.with_name(f'{options.name}.start')
-    if not first.exists():
-        first.parent.mkdir(exist_ok=True)
-        first.write_text(str(int(time.time())))
     if time.time() - int(first.read_text()) >= options.days * 86400:
         print(f'the trial of {options.days} days is over')
         save('off')

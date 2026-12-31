@@ -69,6 +69,7 @@ a:
             'x: {enabled: true, code: a/js, run: node x.js, schedule: "@daily", edits: 100}',
             'x: {enabled: true, code: a/py, run: x, port: 8000, schedule: "@daily"}',
             'x: {enabled: true, code: a/py, run: x, page: w:Main Page}',
+            'x: {enabled: true, code: a/py, run: x, brfa: DreamRimmer bot 10}',
         ):
             with self.subTest(task), self.assertRaises(plan.BadTasks):
                 self.load('a:\n  ' + task)

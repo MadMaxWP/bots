@@ -9,7 +9,7 @@ switch_rule = re.compile(r'https://[a-z0-9.-]+/wiki/[^\s\'"]+')
 languages = {'requirements.txt': 'python', 'composer.json': 'php', 'package.json': 'node'}
 allowed = {
     'enabled', 'about', 'page', 'code', 'run', 'schedule', 'mount', 'memory', 'cpu', 'emails', 'timeout', 'retry',
-    'replicas', 'port', 'publish', 'health_check_http', 'edits', 'days', 'max_edits', 'logs', 'switch',
+    'replicas', 'port', 'publish', 'health_check_http', 'edits', 'days', 'max_edits', 'logs', 'switch', 'brfa',
 }
 # a stuck job would keep the next runs from starting
 longest = 6 * 3600
@@ -54,6 +54,8 @@ def check_task(tool, name, task, base):
             raise BadTasks(f'{where}: switch must be the full link of a page')
         if not task['run'].startswith('python '):
             raise BadTasks(f'{where}: switch only works for python')
+    if 'brfa' in task and not switch_rule.fullmatch(str(task['brfa'])):
+        raise BadTasks(f'{where}: brfa must be the full link of a page')
     if 'days' in task:
         if 'schedule' not in task:
             raise BadTasks(f'{where}: days needs a schedule')

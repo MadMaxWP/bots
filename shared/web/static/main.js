@@ -60,6 +60,7 @@ const JobTable = {
   <template #item-name="{ row }">
     <a v-if="row.code" class="job" :href="row.code">{{ row.name }}</a><span v-else class="job">{{ row.name }}</span>
     <div v-if="row.about" class="small">{{ row.about }} <template v-for="(link, i) in links(row)" :key="link.text">{{ i ? ', ' : '' }}<a :href="link.url">{{ link.text }}</a></template></div>
+    <div v-if="row.trial" class="small">Trial: {{ row.trial }}<template v-if="row.brfa">. <a :href="row.brfa">BRFA</a></template><template v-if="row.diffs">, <a :href="'/trial/' + row.name">Edits</a></template></div>
     <div v-if="phone" class="small">{{ words(row.schedule) }}</div>
   </template>
   <template #item-schedule="{ item }"><span :title="item">{{ words(item) }}</span></template>
