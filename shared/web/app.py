@@ -58,6 +58,9 @@ tasks_file = next(path for path in (folder / 'tasks.yaml', folder.parent.parent 
 tasks = yaml.safe_load(tasks_file.read_text())[tool]
 main_switch = tasks.pop('switch', '')
 tasks = {name: task for name, task in tasks.items() if task['enabled']}
+for task in tasks.values():
+    if task.get('brfa') == 'exempt':
+        del task['brfa']
 
 cdn = 'https://tools-static.wmflabs.org'
 assets = {
