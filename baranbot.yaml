@@ -32,7 +32,9 @@ components:
       ref: build/baranbot-python
     run:
       command: env PYWIKIBOT_DIR=/data/project/baranbot python start.py --name afd
-        --switch https://en.wikipedia.org/wiki/User:DreamRimmer_bot/Switch/afd afd.py
+        --switch https://meta.wikimedia.org/wiki/User:DreamRimmer_bot/Switch --switch
+        https://en.wikipedia.org/wiki/User:DreamRimmer_bot/Switch/afd --max-edits
+        20 --timeout 3600 afd.py
       mount: all
       schedule: '@hourly'
       emails: onfailure
@@ -44,8 +46,9 @@ components:
       reuse_from: afd
     run:
       command: env PYWIKIBOT_DIR=/data/project/baranbot python start.py --name nppchart
-        --switch https://commons.wikimedia.org/wiki/User:DreamRimmer_bot/Switch/nppchart
-        nppchart.py
+        --switch https://meta.wikimedia.org/wiki/User:DreamRimmer_bot/Switch --switch
+        https://commons.wikimedia.org/wiki/User:DreamRimmer_bot/Switch/nppchart --max-edits
+        10 --timeout 21600 nppchart.py
       mount: all
       schedule: 30 1 * * *
       emails: onfailure
@@ -57,22 +60,38 @@ components:
       reuse_from: afd
     run:
       command: env PYWIKIBOT_DIR=/data/project/baranbot python start.py --name afcchart
-        --switch https://commons.wikimedia.org/wiki/User:DreamRimmer_bot/Switch/afcchart
-        afcchart.py
+        --switch https://meta.wikimedia.org/wiki/User:DreamRimmer_bot/Switch --switch
+        https://commons.wikimedia.org/wiki/User:DreamRimmer_bot/Switch/afcchart --max-edits
+        10 --timeout 21600 afcchart.py
       mount: all
       schedule: 35 1 * * *
       emails: onfailure
       retry: 1
       timeout: 21600
+  brfatable:
+    component_type: scheduled
+    build:
+      reuse_from: afd
+    run:
+      command: env PYWIKIBOT_DIR=/data/project/baranbot python start.py --name brfatable
+        --switch https://meta.wikimedia.org/wiki/User:DreamRimmer_bot/Switch --switch
+        https://en.wikipedia.org/wiki/User:DreamRimmer_bot/Switch/brfatable --max-edits
+        5 --timeout 3600 brfatable.py
+      mount: all
+      schedule: 50 * * * *
+      emails: onfailure
+      timeout: 3600
+      retry: 1
   discordrename:
     component_type: continuous
     build:
       repository: https://github.com/MadMaxWP/bots
       ref: build/baranbot-discordrename
     run:
-      command: python start.py --name discordrename --switch https://meta.wikimedia.org/wiki/User:DreamRimmer_bot/Switch/discordrename
+      command: python start.py --name discordrename --switch https://meta.wikimedia.org/wiki/User:DreamRimmer_bot/Switch
+        --switch https://meta.wikimedia.org/wiki/User:DreamRimmer_bot/Switch/discordrename
         --always discordrename.py
-      mount: none
+      mount: all
       emails: onfailure
   disrc:
     component_type: continuous
@@ -81,8 +100,9 @@ components:
       ref: build/baranbot-disrc
     run:
       command: env PYWIKIBOT_DIR=/data/project/baranbot python start.py --name disrc
-        --switch https://meta.wikimedia.org/wiki/User:DreamRimmer_bot/Switch/disrc
-        --always gsdiscord.py
+        --switch https://meta.wikimedia.org/wiki/User:DreamRimmer_bot/Switch --switch
+        https://meta.wikimedia.org/wiki/User:DreamRimmer_bot/Switch/disrc --always
+        gsdiscord.py
       mount: all
       emails: onfailure
   ew:
@@ -91,7 +111,9 @@ components:
       reuse_from: afd
     run:
       command: env PYWIKIBOT_DIR=/data/project/baranbot python start.py --name ew
-        --switch https://en.wikipedia.org/wiki/User:DreamRimmer_bot/Switch/ew ew.py
+        --switch https://meta.wikimedia.org/wiki/User:DreamRimmer_bot/Switch --switch
+        https://en.wikipedia.org/wiki/User:DreamRimmer_bot/Switch/ew --max-edits 5
+        --timeout 3600 ew.py
       mount: all
       schedule: '*/15 * * * *'
       emails: onfailure
@@ -103,8 +125,9 @@ components:
       reuse_from: afd
     run:
       command: env PYWIKIBOT_DIR=/data/project/baranbot python start.py --name globalrenamestats
-        --switch https://meta.wikimedia.org/wiki/User:DreamRimmer_bot/Switch/globalrenamestats
-        globalrenamestats.py
+        --switch https://meta.wikimedia.org/wiki/User:DreamRimmer_bot/Switch --switch
+        https://meta.wikimedia.org/wiki/User:DreamRimmer_bot/Switch/globalrenamestats
+        --max-edits 5 --timeout 21600 globalrenamestats.py
       mount: all
       schedule: 30 1 * * *
       emails: onfailure
@@ -116,8 +139,9 @@ components:
       reuse_from: afd
     run:
       command: env PYWIKIBOT_DIR=/data/project/baranbot python start.py --name gsstats
-        --switch https://meta.wikimedia.org/wiki/User:DreamRimmer_bot/Switch/gsstats
-        gsstats.py
+        --switch https://meta.wikimedia.org/wiki/User:DreamRimmer_bot/Switch --switch
+        https://meta.wikimedia.org/wiki/User:DreamRimmer_bot/Switch/gsstats --timeout
+        21600 gsstats.py
       mount: all
       schedule: 30 0 * * *
       emails: onfailure
@@ -129,8 +153,9 @@ components:
       reuse_from: afd
     run:
       command: env PYWIKIBOT_DIR=/data/project/baranbot python start.py --name gsuser-config
-        --switch https://meta.wikimedia.org/wiki/User:DreamRimmer_bot/Switch/gsuser-config
-        gsuserconfig.py
+        --switch https://meta.wikimedia.org/wiki/User:DreamRimmer_bot/Switch --switch
+        https://meta.wikimedia.org/wiki/User:DreamRimmer_bot/Switch/gsuser-config
+        --max-edits 5 --timeout 21600 gsuserconfig.py
       mount: all
       schedule: 15 0 */2 * *
       emails: onfailure
@@ -142,8 +167,9 @@ components:
       reuse_from: afd
     run:
       command: env PYWIKIBOT_DIR=/data/project/baranbot python start.py --name metaadminstats
-        --switch https://meta.wikimedia.org/wiki/User:DreamRimmer_bot/Switch/metaadminstats
-        metaadminstats.py
+        --switch https://meta.wikimedia.org/wiki/User:DreamRimmer_bot/Switch --switch
+        https://meta.wikimedia.org/wiki/User:DreamRimmer_bot/Switch/metaadminstats
+        --max-edits 5 --timeout 21600 metaadminstats.py
       mount: all
       schedule: 0 */12 * * *
       emails: onfailure
@@ -155,8 +181,9 @@ components:
       reuse_from: afd
     run:
       command: env PYWIKIBOT_DIR=/data/project/baranbot python start.py --name metaadminstats2
-        --switch https://meta.wikimedia.org/wiki/User:DreamRimmer_bot/Switch/metaadminstats2
-        metaadminstats2.py
+        --switch https://meta.wikimedia.org/wiki/User:DreamRimmer_bot/Switch --switch
+        https://meta.wikimedia.org/wiki/User:DreamRimmer_bot/Switch/metaadminstats2
+        --timeout 21600 metaadminstats2.py
       mount: all
       schedule: 25 11 * * *
       emails: onfailure
@@ -168,7 +195,8 @@ components:
       repository: https://github.com/MadMaxWP/bots
       ref: build/baranbot-nppdiscordrolebot
     run:
-      command: python start.py --name nppdiscordrolebot --switch https://en.wikipedia.org/wiki/User:DreamRimmer_bot/Switch/nppdiscordrolebot
+      command: python start.py --name nppdiscordrolebot --switch https://meta.wikimedia.org/wiki/User:DreamRimmer_bot/Switch
+        --switch https://en.wikipedia.org/wiki/User:DreamRimmer_bot/Switch/nppdiscordrolebot
         --always nppdiscordrolebot.py
       mount: all
   redirect-patroller:
@@ -177,8 +205,9 @@ components:
       reuse_from: afd
     run:
       command: env PYWIKIBOT_DIR=/data/project/baranbot python start.py --name redirect-patroller
-        --switch https://en.wikipedia.org/wiki/User:DreamRimmer_bot/Switch/redirect-patroller
-        redirectpatroller.py
+        --switch https://meta.wikimedia.org/wiki/User:DreamRimmer_bot/Switch --switch
+        https://en.wikipedia.org/wiki/User:DreamRimmer_bot/Switch/redirect-patroller
+        --timeout 3600 redirectpatroller.py
       mount: all
       schedule: '*/15 * * * *'
       emails: onfailure
@@ -190,8 +219,9 @@ components:
       reuse_from: afd
     run:
       command: env PYWIKIBOT_DIR=/data/project/baranbot python start.py --name repeatgspage
-        --switch https://meta.wikimedia.org/wiki/User:DreamRimmer_bot/Switch/repeatgspage
-        repeatgspage.py
+        --switch https://meta.wikimedia.org/wiki/User:DreamRimmer_bot/Switch --switch
+        https://meta.wikimedia.org/wiki/User:DreamRimmer_bot/Switch/repeatgspage --max-edits
+        5 --timeout 21600 repeatgspage.py
       mount: all
       schedule: 35 0,12 * * *
       emails: onfailure
@@ -203,8 +233,9 @@ components:
       reuse_from: afd
     run:
       command: env PYWIKIBOT_DIR=/data/project/baranbot python start.py --name rfdlog
-        --switch https://en.wikipedia.org/wiki/User:DreamRimmer_bot/Switch/rfdlog
-        --days 7 rfdlog.py
+        --switch https://meta.wikimedia.org/wiki/User:DreamRimmer_bot/Switch --switch
+        https://en.wikipedia.org/wiki/User:DreamRimmer_bot/Switch/rfdlog --days 7
+        --max-edits 5 --timeout 3600 rfdlog.py
       mount: all
       schedule: 12,42 * * * *
       emails: onfailure
@@ -216,8 +247,9 @@ components:
       reuse_from: afd
     run:
       command: env PYWIKIBOT_DIR=/data/project/baranbot python start.py --name rfdsubpage
-        --switch https://en.wikipedia.org/wiki/User:DreamRimmer_bot/Switch/rfdsubpage
-        --days 7 rfdsubpage.py
+        --switch https://meta.wikimedia.org/wiki/User:DreamRimmer_bot/Switch --switch
+        https://en.wikipedia.org/wiki/User:DreamRimmer_bot/Switch/rfdsubpage --days
+        7 --max-edits 10 --timeout 3600 rfdsubpage.py
       mount: all
       schedule: 1 * * * *
       emails: onfailure
@@ -229,8 +261,9 @@ components:
       reuse_from: afd
     run:
       command: env PYWIKIBOT_DIR=/data/project/baranbot python start.py --name srparchive
-        --switch https://meta.wikimedia.org/wiki/User:DreamRimmer_bot/Switch/srparchive
-        srparchive.py
+        --switch https://meta.wikimedia.org/wiki/User:DreamRimmer_bot/Switch --switch
+        https://meta.wikimedia.org/wiki/User:DreamRimmer_bot/Switch/srparchive --max-edits
+        10 --timeout 3600 srparchive.py
       mount: all
       schedule: 5,25,45 * * * *
       emails: onfailure
@@ -242,8 +275,9 @@ components:
       reuse_from: afd
     run:
       command: env PYWIKIBOT_DIR=/data/project/baranbot python start.py --name tabot
-        --switch https://meta.wikimedia.org/wiki/User:DreamRimmer_bot/Switch/tabot
-        tabot.py
+        --switch https://meta.wikimedia.org/wiki/User:DreamRimmer_bot/Switch --switch
+        https://meta.wikimedia.org/wiki/User:DreamRimmer_bot/Switch/tabot --timeout
+        3600 tabot.py
       mount: all
       schedule: 20 * * * *
       timeout: 3600
@@ -254,8 +288,9 @@ components:
       reuse_from: afd
     run:
       command: env PYWIKIBOT_DIR=/data/project/baranbot python start.py --name tacommons
-        --switch https://commons.wikimedia.org/wiki/User:DreamRimmer_bot/Switch/tacommons
-        tacommons.py
+        --switch https://meta.wikimedia.org/wiki/User:DreamRimmer_bot/Switch --switch
+        https://commons.wikimedia.org/wiki/User:DreamRimmer_bot/Switch/tacommons --timeout
+        3600 tacommons.py
       mount: all
       schedule: 20 * * * *
       timeout: 3600
@@ -266,7 +301,7 @@ components:
       repository: https://github.com/MadMaxWP/bots
       ref: build/shared-python
     run:
-      command: python logrotate.py
+      command: python start.py --name logrotate --timeout 21600 logrotate.py
       mount: all
       schedule: 40 2 * * *
       emails: onfailure

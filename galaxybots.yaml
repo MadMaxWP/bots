@@ -32,8 +32,9 @@ components:
       ref: build/galaxybots-python
     run:
       command: env PYWIKIBOT_DIR=/data/project/galaxybots python start.py --name afcreports
-        --switch https://en.wikipedia.org/wiki/User:DreamRimmer_bot_II/Switch/afcreports
-        afcreports.py
+        --switch https://meta.wikimedia.org/wiki/User:DreamRimmer_bot_II/Switch --switch
+        https://en.wikipedia.org/wiki/User:DreamRimmer_bot_II/Switch/afcreports --max-edits
+        5 --timeout 21600 afcreports.py
       mount: all
       schedule: 30 0,12 * * *
       emails: onfailure
@@ -45,8 +46,9 @@ components:
       reuse_from: afcreports
     run:
       command: env PYWIKIBOT_DIR=/data/project/galaxybots python start.py --name dbreports
-        --switch https://en.wikipedia.org/wiki/User:DreamRimmer_bot_II/Switch/dbreports
-        dbreports.py
+        --switch https://meta.wikimedia.org/wiki/User:DreamRimmer_bot_II/Switch --switch
+        https://en.wikipedia.org/wiki/User:DreamRimmer_bot_II/Switch/dbreports --max-edits
+        30 --timeout 21600 dbreports.py
       mount: all
       schedule: 30 23 * * 0
       emails: onfailure
@@ -58,8 +60,9 @@ components:
       reuse_from: afcreports
     run:
       command: env PYWIKIBOT_DIR=/data/project/galaxybots python start.py --name g13reports
-        --switch https://en.wikipedia.org/wiki/User:DreamRimmer_bot_II/Switch/g13reports
-        g13reports.py
+        --switch https://meta.wikimedia.org/wiki/User:DreamRimmer_bot_II/Switch --switch
+        https://en.wikipedia.org/wiki/User:DreamRimmer_bot_II/Switch/g13reports --timeout
+        3600 g13reports.py
       mount: all
       schedule: 22 * * * *
       emails: onfailure
@@ -71,8 +74,9 @@ components:
       reuse_from: afcreports
     run:
       command: env PYWIKIBOT_DIR=/data/project/galaxybots python start.py --name prodsummary
-        --switch https://en.wikipedia.org/wiki/User:DreamRimmer_bot_II/Switch/prodsummary
-        prodsummary.py
+        --switch https://meta.wikimedia.org/wiki/User:DreamRimmer_bot_II/Switch --switch
+        https://en.wikipedia.org/wiki/User:DreamRimmer_bot_II/Switch/prodsummary --max-edits
+        5 --timeout 21600 prodsummary.py
       mount: all
       schedule: 20 */2 * * *
       emails: onfailure
@@ -84,7 +88,7 @@ components:
       repository: https://github.com/MadMaxWP/bots
       ref: build/shared-python
     run:
-      command: python logrotate.py
+      command: python start.py --name logrotate --timeout 21600 logrotate.py
       mount: all
       schedule: 40 2 * * *
       emails: onfailure

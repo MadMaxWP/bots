@@ -31,7 +31,7 @@ components:
       repository: https://github.com/MadMaxWP/bots
       ref: build/shared-python
     run:
-      command: python logrotate.py
+      command: python start.py --name logrotate --timeout 21600 logrotate.py
       mount: all
       schedule: 40 2 * * *
       timeout: 21600
@@ -42,8 +42,10 @@ components:
       ref: build/barantask-python
     run:
       command: env PYWIKIBOT_DIR=/data/project/barantask python start.py --name trwikisandbox
-        --switch https://tr.wikipedia.org/wiki/User:DreamRimmer_bot_III/Switch/trwikisandbox
-        trwikisandbox.py
+        --switch https://meta.wikimedia.org/wiki/User:DreamRimmer_bot_III/Switch --switch
+        https://tr.wikipedia.org/wiki/User:DreamRimmer_bot_III/Switch/trwikisandbox
+        --max-edits 5 --timeout 21600 trwikisandbox.py
       mount: all
       schedule: 0 */6 * * *
+      retry: 1
       timeout: 21600
