@@ -1,7 +1,6 @@
 import json
 import os
 import re
-import resource
 import time
 
 import requests
@@ -12,19 +11,13 @@ stream_url = 'https://stream.wikimedia.org/v2/stream/mediawiki.recentchange'
 headers = {'User-Agent': 'DreamRimmer bot (https://meta.wikimedia.org/wiki/User:Max)'}
 seen = set()
 last_id = None
-posted, told = 0, time.time()
 
 # connects again when nothing comes for a minute
 while True:
     try:
         with EventSource(stream_url, headers=headers, timeout=60, latest_event_id=last_id) as stream:
-            print('listening to the stream')
             for event in stream:
                 last_id = event.last_event_id or last_id
-                if time.time() - told > 3600:
-                    memory = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss // 1024
-                    print(f'still listening. {posted} renames posted in the last hour, {memory} MB of memory')
-                    posted, told = 0, time.time()
                 if event.type != 'message':
                     continue
                 try:
@@ -82,8 +75,8 @@ while True:
                         try:
                             response = requests.post(webhook, json={'embeds': [embed]}, timeout=20)
                         except requests.RequestException as error:
-                            # the error text can have the webhook in it
-                            print('discord unreachable:', type(error).__name__)
+                            # logs are public, so only the kind of error
+                            print('error: discord did not answer,', type(error).__name__)
                             time.sleep(5)
                             continue
                         if response.status_code == 429:
@@ -93,21 +86,19 @@ while True:
                                 time.sleep(2)
                             continue
                         if response.status_code >= 500:
-                            print('discord is down:', response.status_code)
+                            print('error: discord is down,', response.status_code)
                             time.sleep(5)
                             continue
-                        if response.ok:
-                            posted += 1
-                        else:
-                            print('discord error:', response.status_code, response.text[:300])
+                        if not response.ok:
+                            print('error: discord said', response.status_code)
                         break
                     else:
-                        print('gave up on log', change['log_id'])
+                        print('error: a message was not sent')
                 except Exception as error:
-                    # one odd rename shouldn't stop the bot. no names in the logs, they are public
-                    print('skipped log', change['log_id'], type(error).__name__)
+                    # one odd rename shouldn't stop the bot
+                    print('error: skipped an event,', type(error).__name__)
     except Exception as error:
-        print('stream stopped, trying again in 30 seconds:', type(error).__name__, error)
+        print('error: stream stopped, trying again in 30 seconds,', type(error).__name__)
         # the place to go on from is too old
         if isinstance(error, InvalidStatusCodeError) and error.status_code == 400:
             last_id = None
