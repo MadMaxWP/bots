@@ -47,9 +47,11 @@ const JobTable = {
       ...(phone.value ? [] : [{ id: 'next', label: 'Next run' }]), { id: 'status', label: 'Status' }
     ]);
     // toolforge says pending for a job that waits for its next run
-    const status = row => (row.schedule && row.status === 'pending' ? 'Waiting' : row.status.charAt(0).toUpperCase() + row.status.slice(1));
+    // so show how the last run went
+    const results = { done: 'Done', failed: 'Failed', off: 'Switched off', stopped: 'Stopped' };
+    const status = row => (row.schedule && row.status === 'pending' ? results[row.result] || 'Waiting' : row.status.charAt(0).toUpperCase() + row.status.slice(1));
     const links = row => [
-      { text: 'Page', url: row.page }, { text: 'Switch', url: row.switch }, { text: 'Logs', url: row.logs ? '/logs/' + row.name : '' }
+      { text: 'Page', url: row.page }, { text: 'Switch', url: row.switch }, { text: 'Logs', url: row.logs ? '/logs/' + row.name : '' }, { text: 'BRFA', url: row.brfa }
     ].filter(link => link.url);
     return { columns, links, phone, show, status, words };
   },
@@ -58,12 +60,13 @@ const JobTable = {
   <template #item-name="{ row }">
     <a v-if="row.code" class="job" :href="row.code">{{ row.name }}</a><span v-else class="job">{{ row.name }}</span>
     <div v-if="row.about" class="small">{{ row.about }} <template v-for="(link, i) in links(row)" :key="link.text">{{ i ? ', ' : '' }}<a :href="link.url">{{ link.text }}</a></template></div>
+    <div v-if="row.trial" class="small">Trial: {{ row.trial }}<template v-if="row.diffs">. <a :href="'/trial/' + row.name">Edits</a></template></div>
     <div v-if="phone" class="small">{{ words(row.schedule) }}</div>
   </template>
   <template #item-schedule="{ item }"><span :title="item">{{ words(item) }}</span></template>
   <template #item-last="{ item }"><span :class="{ nw: !phone }">{{ show(item) }}</span></template>
   <template #item-next="{ item }"><span class="nw">{{ show(item) }}</span></template>
-  <template #item-status="{ row }"><span class="nw" :class="{ bad: row.status === 'failed' }">{{ status(row) }}</span></template>
+  <template #item-status="{ row }"><span class="nw" :class="{ bad: status(row) === 'Failed' }">{{ status(row) }}</span><div v-if="row.info" class="small nw">{{ row.info }}</div></template>
 </cdx-table>`
 };
 
@@ -109,6 +112,7 @@ const App = {
         <li><a :href="'https://meta.wikimedia.org/wiki/Special:CentralAuth/' + page">CentralAuth</a></li>
         <li><a :href="'https://toolsadmin.wikimedia.org/tools/id/' + bot.tool">Toolsadmin</a></li>
         <li><a :href="'https://k8s-status.toolforge.org/namespaces/tool-' + bot.tool + '/'">K8s status</a></li>
+        <li v-if="bot.switch"><a :href="bot.switch">Switch for all tasks</a></li>
       </ul>
     </section>
     <section v-if="bot.moved.length">

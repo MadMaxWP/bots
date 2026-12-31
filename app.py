@@ -5,13 +5,16 @@ import re
 import secrets
 import threading
 import time
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from pathlib import Path
+from urllib.parse import unquote
 
 import requests
 import urllib3
 import yaml
 from flask import Flask, abort, jsonify, redirect, render_template, send_from_directory
+
+from common import alert, hide, in_words
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
@@ -50,9 +53,14 @@ bots = {
 }
 bot = bots[tool]
 
-# publish.py puts a copy of tasks.yaml next to this file
+# publish.py puts tasks.yaml and common.py next to this file
 tasks_file = next(path for path in (folder / 'tasks.yaml', folder.parent.parent / 'tasks.yaml') if path.exists())
-tasks = {name: task for name, task in yaml.safe_load(tasks_file.read_text())[tool].items() if task['enabled']}
+tasks = yaml.safe_load(tasks_file.read_text())[tool]
+main_switch = tasks.pop('switch', '')
+tasks = {name: task for name, task in tasks.items() if task['enabled']}
+for task in tasks.values():
+    if task.get('brfa') == 'exempt':
+        del task['brfa']
 
 cdn = 'https://tools-static.wmflabs.org'
 assets = {
@@ -68,24 +76,16 @@ page_rules = (
     "img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
 )
 
+agent = {'User-Agent': 'DreamRimmer bot (https://meta.wikimedia.org/wiki/User:Max)'}
 app = Flask(__name__)
 # file times are all 1980 on the build service, so the links change with the files
 version = hashlib.sha1(b''.join(path.read_bytes() for path in sorted((folder / 'static').iterdir()))).hexdigest()[:10]
 lock = threading.Lock()
-last = {'at': 0, 'jobs': None}
+last = {'at': 0, 'jobs': None, 'runs': {}, 'trials': {}}
 log_lock = threading.Lock()
+public = re.compile(r'running$|not running|stopped by |toolforge asked|could not read|error: |crashed:|failed after |  \S+\.py line \d')
 saved_logs = {}
-
-# passwords and tokens of the tool, never shown in logs
-hidden = sorted(
-    (value for name, value in os.environ.items() if len(value) > 5 and re.search('TOKEN|KEY|PASSWORD|SECRET|WEBHOOK|_USER$', name)),
-    key=len, reverse=True,
-)
-secret_like = re.compile(
-    r'https?://[^\s/]*discord(?:app)?\.com/api/(?:v\d+/)?webhooks/\S+'
-    r'|(?i:(?:token|password|passwd|secret|api_?key|authorization|cookie)[\'"]?\s*[=:]\s*)\S.*'
-    r'|\b[0-9a-f]{32,}\b'
-)
+saved_diffs = {}
 
 
 def ask(path, **params):
@@ -104,10 +104,74 @@ def load_jobs():
     return {job['name']: job for job in ask(f'/jobs/v1/tool/{tool}/jobs', include_unset='true').json()['jobs']}
 
 
-def clean(text):
-    for value in hidden:
-        text = text.replace(value, '***')
-    return secret_like.sub('***', text)[:1000]
+# start.py writes how the last run of each task went
+def load_runs():
+    runs = {}
+    for name in tasks:
+        try:
+            runs[name] = json.loads((home / 'state' / f'{name}.json').read_text())
+        except (OSError, ValueError):
+            pass
+    return runs
+
+
+# when a trial started and how much of it is left. start.py keeps the count
+def load_trials():
+    trials = {}
+    for name, task in tasks.items():
+        if not {'edits', 'days'} & set(task):
+            continue
+        file = home / 'trials' / name
+        try:
+            start = int(file.with_name(f'{name}.start').read_text())
+        except (OSError, ValueError):
+            trials[name] = {'start': None, 'left': 'not started'}
+            continue
+        left = []
+        over = False
+        if 'days' in task:
+            hours = (start + task['days'] * 86400 - time.time()) / 3600
+            over = hours <= 0
+            number, unit = (round(hours / 24), 'day') if hours >= 36 else (max(1, round(hours)), 'hour')
+            left.append(f'{number} {unit}{"" if number == 1 else "s"}')
+        if 'edits' in task:
+            try:
+                number = max(0, task['edits'] - int(file.read_text()))
+            except (OSError, ValueError):
+                number = task['edits']
+            over = over or not number
+            left.append(f'{number} of {task["edits"]} edits')
+        trials[name] = {'start': start, 'left': 'over' if over else ' and '.join(left) + ' left'}
+    return trials
+
+
+# edits since the start of the trial that link the brfa in their summary, ready to paste there
+def load_diffs(name):
+    brfa = tasks[name]['brfa']
+    wiki, title = brfa.split('/wiki/', 1)
+    link = re.compile(rf'\[\[{re.escape(unquote(title).replace("_", " "))}[|\]]')
+    # tasks with the same brfa share one list
+    starts = [trial['start'] for other, trial in load_trials().items() if tasks[other].get('brfa') == brfa and trial['start']]
+    if not starts:
+        return 'The trial has not started.'
+    edits = []
+    params = {
+        'action': 'query', 'list': 'usercontribs', 'ucuser': bot['name'], 'ucprop': 'ids|title|timestamp|comment', 'ucdir': 'newer',
+        'ucstart': min(starts), 'uclimit': 500, 'format': 'json', 'formatversion': 2,
+    }
+    more = {}
+    for _ in range(20):
+        response = requests.get(f'{wiki}/w/api.php', params={**params, **more}, headers=agent, timeout=20)
+        response.raise_for_status()
+        answer = response.json()
+        edits += [edit for edit in answer['query']['usercontribs'] if link.search(edit.get('comment', '').replace('_', ' '))]
+        more = answer.get('continue')
+        if not more:
+            break
+    if not edits:
+        return 'No edits yet.'
+    rows = [f'* [[Special:Diff/{edit["revid"]}|{edit["title"]}]] ({edit["timestamp"][:16].replace("T", " ")})' for edit in edits]
+    return '\n'.join([f'{len(edits)} edit{"" if len(edits) == 1 else "s"} in the trial:', *rows])
 
 
 # last 100 lines of a job, like tail. toolforge wants a start time (or it gives one hour
@@ -125,7 +189,7 @@ def load_logs(name):
                 lines = lines or []
                 continue
             problem = problem or error
-            app.logger.warning('logs of %s since %s: %s %s', name, since, error, clean(answer.text[:300]) if answer is not None else '')
+            app.logger.warning('logs of %s since %s: %s %s', name, since, error, hide(answer.text[:300]) if answer is not None else '')
             break
         if len(lines) >= 100:
             break
@@ -143,7 +207,10 @@ def load_logs(name):
                 lines.append(f'{line["datetime"][:19].replace("T", " ")} {line["message"]}')
             except (ValueError, KeyError, TypeError):
                 lines.append(str(line))
-    return [clean(line) for line in lines]
+    # bots that run all the time post in private channels, so only show that they run, and errors
+    if not tasks[name].get('schedule'):
+        lines = [line for line in lines if public.match(line[20:])]
+    return [hide(line)[:1000] for line in lines]
 
 
 # asks toolforge once a minute at most, however many people have the page open
@@ -158,7 +225,7 @@ def live_jobs():
             except (requests.RequestException, OSError, ValueError, KeyError, TypeError) as error:
                 app.logger.warning('could not load the jobs: %s', error)
                 jobs = None
-            last.update(at=time.time(), jobs=jobs)
+            last.update(at=time.time(), jobs=jobs, runs=load_runs(), trials=load_trials())
         return last['at'], last['jobs']
     finally:
         lock.release()
@@ -175,8 +242,14 @@ def make_row(name, job):
     status = (job or {}).get('status') or {}
     code = task.get('code', 'cleaner' if name == 'cleaner' else '')
     script = next((word for word in task.get('run', '').split() if word.endswith(('.py', '.php', '.js'))), '')
+    run = last['runs'].get(name, {}) if task.get('schedule') else {}
     return {
         'name': name,
+        'trial': last['trials'].get(name, {}).get('left', ''),
+        'diffs': bool(task.get('brfa')) and name in last['trials'],
+        'brfa': task.get('brfa', ''),
+        'result': run.get('result', ''),
+        'info': in_words(run.get('made', {})),
         'about': task.get('about', 'Deletes the jobs of removed tasks.' if name == 'cleaner' else ''),
         'page': task.get('page', ''),
         'switch': task.get('switch', ''),
@@ -190,12 +263,35 @@ def make_row(name, job):
     }
 
 
+# a task can also fail before its script starts, then there is no log at all
+def look_for_missing():
+    told = {}
+    while True:
+        time.sleep(600)
+        try:
+            _, found = live_jobs()
+            for name, job in (found or {}).items():
+                due, run = ((job.get('status') or {}).get('previous_schedule'), last['runs'].get(name))
+                if not due or not run or run['result'] == 'running' or told.get(name) == due:
+                    continue
+                planned = datetime.fromisoformat(due).timestamp()
+                if run['start'] < planned - 60 and time.time() - planned > 1800:
+                    told[name] = due
+                    alert(f'**{name}**: did not start at {due[11:16]} UTC\n<https://{tool}.toolforge.org/>')
+        except Exception as error:
+            app.logger.warning('could not look for missing runs: %s', type(error).__name__)
+
+
+threading.Thread(target=look_for_missing, daemon=True).start()
+
+
 @app.get('/')
 def index():
     nonce = secrets.token_urlsafe(16)
     data = {
         'tool': tool, 'name': bot['name'], 'source': source, 'logo': f'/static/logo.svg?{version}',
         'wikis': [{'name': name, 'url': f'https://{host}/wiki/'} for name, host in bot['wikis'].items()],
+        'switch': main_switch,
         'moved': [{'name': name, 'url': url} for name, path, url in bot['moved']],
     }
     return render_template('index.html', assets=assets, data=data, version=version, nonce=nonce), 200, {
@@ -234,6 +330,26 @@ def logs(name):
             log_lock.release()
         saved_logs[name] = (time.time(), text)
     return f'{name}, {bot["name"]}\nLast 100 lines, times are in UTC\n\n{text}\n', 200, plain
+
+
+@app.get('/trial/<name>')
+def trial(name):
+    if 'brfa' not in tasks.get(name, {}) or not {'edits', 'days'} & set(tasks[name]):
+        abort(404)
+    plain = {'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-cache'}
+    at, text = saved_diffs.get(name, (0, None))
+    if time.time() - at > 300:
+        if not log_lock.acquire(blocking=False):
+            return 'Loading...', 503, {**plain, 'Refresh': '2'}
+        try:
+            text = load_diffs(name)
+            saved_diffs[name] = (time.time(), text)
+        except (requests.RequestException, ValueError, KeyError, TypeError) as error:
+            app.logger.warning('diffs of %s: %s', name, error)
+            text = 'The edits could not be loaded. Please try again later.'
+        finally:
+            log_lock.release()
+    return f'{text}\n', 200, plain
 
 
 @app.get('/healthz')
