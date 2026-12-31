@@ -21,7 +21,8 @@
 ```
 
 5. In trial? Add `edits: 100` or `days: 7`. It stops after 100 edits, or 7 days after its first run. Remove the line when approved.
-6. Push, then see `toolforge jobs logs mytask` after the first run.
+6. Always the same few pages? Add `max_edits: 10`, and a run that makes more edits is stopped. Not for tasks that can get a backlog.
+7. Push, then see its logs on the homepage after the first run.
 
 `schedule` is in UTC. Leave out `schedule` and `retry` if it runs all the time, and `page` if there is none.
 
@@ -29,7 +30,13 @@
 
 Set `enabled: false`, or delete it from `tasks.yaml`. The job goes away in about 10 minutes.
 
-On-wiki, anyone can stop a task by writing `false` on its `switch` page. The task runs if the page doesn't exist, is empty or says `true`.
+On-wiki, anyone can stop a task by writing `false` on its `switch` page. The task runs if the page doesn't exist, is empty or says `true`. The `switch` at the top of each bot stops all its tasks.
+
+## Alerts on Discord
+
+A message comes when a task fails twice in a row, runs too long, reaches `max_edits` or doesn't start. It needs a webhook, once in each tool:
+
+    toolforge envvars create ALERT_WEBHOOK
 
 ## Run by hand
 
@@ -48,6 +55,8 @@ Add a line to `wikis` of the bot in `shared/web/app.py`:
     'Hindi Wikipedia': 'hi.wikipedia.org',
 
 ## Logs on the homepage
+
+Each run ends with a line that says `done` or `failed`. Bots that run all the time only show `running` and the kind of error. Passwords, tokens, emails, IPs and Discord IDs are shown as `***`, the rules are in `scripts/common.py`. The logs are public, so scripts should not print anything else that is private.
 
 To hide them everywhere set `show_logs = False` in `shared/web/app.py`, for one bot set its `'logs': False` there, and for one task add `logs: false` in `tasks.yaml`.
 
