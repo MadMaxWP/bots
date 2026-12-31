@@ -177,6 +177,7 @@ baranbot:
     code: baranbot/python
     run: python rfdlog.py
     days: 7
+    brfa: https://en.wikipedia.org/wiki/Wikipedia:Bots/Requests_for_approval/DreamRimmer_bot_10
     schedule: "12,42 * * * *"
     max_edits: 5
     timeout: 3600
@@ -191,6 +192,7 @@ baranbot:
     code: baranbot/python
     run: python rfdsubpage.py
     days: 7
+    brfa: https://en.wikipedia.org/wiki/Wikipedia:Bots/Requests_for_approval/DreamRimmer_bot_10
     schedule: "1 * * * *"
     max_edits: 10
     timeout: 3600
