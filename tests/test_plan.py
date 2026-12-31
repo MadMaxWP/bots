@@ -24,8 +24,9 @@ class PlanTest(unittest.TestCase):
     def test_config(self):
         tasks = self.load('''
 a:
+  switch: https://w.org/wiki/User:A/All
   one: {enabled: true, code: a/py, run: python one.py, schedule: "@hourly"}
-  two: {enabled: true, code: a/py, run: python two.py, schedule: "@daily", edits: 100, days: 7}
+  two: {enabled: true, code: a/py, run: python two.py, schedule: "@daily", edits: 100, days: 7, max_edits: 50}
   three: {enabled: true, code: a/js, run: node three.js, about: Third., port: 8000, publish: /}
   four: {enabled: true, code: a/py, run: python four.py x, switch: https://w.org/wiki/User:A/B}
   quiet: {enabled: false}
@@ -34,13 +35,13 @@ a:
         self.assertEqual(list(parts), ['cleaner', 'one', 'two', 'three', 'four'])
         self.assertEqual(parts['cleaner']['run']['command'], 'python cleaner.py gone quiet')
         self.assertEqual(parts['one']['build']['ref'], 'build/a-py')
-        self.assertEqual(parts['one']['run']['command'], 'env PYWIKIBOT_DIR=/data/project/a python one.py')
+        self.assertEqual(parts['one']['run']['command'], 'env PYWIKIBOT_DIR=/data/project/a python start.py --name one --timeout 21600 one.py')
         self.assertEqual(parts['three']['run'], {'command': 'node three.js', 'mount': 'all', 'port': 8000, 'publish': '/'})
-        self.assertEqual(parts['two']['run']['command'], 'env PYWIKIBOT_DIR=/data/project/a python start.py --name two --edits 100 --days 7 two.py')
+        self.assertEqual(parts['two']['run']['command'], 'env PYWIKIBOT_DIR=/data/project/a python start.py --name two --edits 100 --days 7 --max-edits 50 --timeout 21600 two.py')
         self.assertEqual(parts['one']['run']['timeout'], 21600)
         self.assertNotIn('timeout', parts['three']['run'])
         self.assertTrue(parts['four']['run']['command'].endswith(
-            'python start.py --name four --switch https://w.org/wiki/User:A/B --always four.py x'
+            'python start.py --name four --switch https://w.org/wiki/User:A/All --switch https://w.org/wiki/User:A/B --always four.py x'
         ))
         self.assertEqual(parts['two']['build'], {'reuse_from': 'one'})
         self.assertEqual(parts['three']['component_type'], 'continuous')
@@ -49,6 +50,8 @@ a:
         for task in (
             'Afd: {enabled: false}',
             'off: {enabled: false}',
+            'switch: User:A/B',
+            'x: {enabled: true, code: a/py, run: python x.py, schedule: "@daily", max_edits: 0}',
             'cleaner: {enabled: false}',
             'x: {enabled: "yes"}',
             'x: {enabled: true}',

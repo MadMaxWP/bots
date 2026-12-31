@@ -5,11 +5,14 @@ import yaml
 
 root = Path(__file__).resolve().parent.parent
 name_rule = re.compile(r'[a-z0-9]([-a-z0-9]*[a-z0-9])?([.][a-z0-9]([-a-z0-9]*[a-z0-9])?)*')
+switch_rule = re.compile(r'https://[a-z0-9.-]+/wiki/[^\s\'"]+')
 languages = {'requirements.txt': 'python', 'composer.json': 'php', 'package.json': 'node'}
 allowed = {
     'enabled', 'about', 'page', 'code', 'run', 'schedule', 'mount', 'memory', 'cpu', 'emails', 'timeout', 'retry',
-    'replicas', 'port', 'publish', 'health_check_http', 'edits', 'days', 'logs', 'switch',
+    'replicas', 'port', 'publish', 'health_check_http', 'edits', 'days', 'max_edits', 'logs', 'switch',
 }
+# a stuck job would keep the next runs from starting
+longest = 6 * 3600
 only_scheduled = {'timeout', 'retry'}
 only_continuous = {'replicas', 'port', 'publish', 'health_check_http'}
 
@@ -47,7 +50,7 @@ def check_task(tool, name, task, base):
         raise BadTasks(f'{where}: page must be a full link')
     check_code(where, task['code'], base)
     if 'switch' in task:
-        if not re.fullmatch(r'https://[a-z0-9.-]+/wiki/[^\s\'"]+', str(task['switch'])):
+        if not switch_rule.fullmatch(str(task['switch'])):
             raise BadTasks(f'{where}: switch must be the full link of a page')
         if not task['run'].startswith('python '):
             raise BadTasks(f'{where}: switch only works for python')
@@ -58,13 +61,15 @@ def check_task(tool, name, task, base):
             raise BadTasks(f'{where}: days must be a number')
         if not task['run'].startswith('python ') or task.get('mount', 'all') != 'all':
             raise BadTasks(f'{where}: days only works for python with mount all')
-    if 'edits' in task:
+    for key in ('edits', 'max_edits'):
+        if key not in task:
+            continue
         if 'schedule' not in task:
-            raise BadTasks(f'{where}: edits needs a schedule')
-        if type(task['edits']) is not int or task['edits'] < 1:
-            raise BadTasks(f'{where}: edits must be a number')
+            raise BadTasks(f'{where}: {key} needs a schedule')
+        if type(task[key]) is not int or task[key] < 1:
+            raise BadTasks(f'{where}: {key} must be a number')
         if not task['run'].startswith('python ') or not uses_pywikibot(base / task['code']) or task.get('mount', 'all') != 'all':
-            raise BadTasks(f'{where}: edits only works for pywikibot scripts with mount all')
+            raise BadTasks(f'{where}: {key} only works for pywikibot scripts with mount all')
 
 
 def check_code(where, code, base):
@@ -84,9 +89,15 @@ def load(base=root):
         raise BadTasks('tasks.yaml is empty')
     for tool, tasks in tools.items():
         if tasks is None:
-            tools[tool] = {}
+            tools[tool] = tasks = {}
+        # stops all tasks of the tool that have a switch of their own
+        switch = tasks.pop('switch', None)
+        if switch is not None and not switch_rule.fullmatch(str(switch)):
+            raise BadTasks(f'{tool}: switch must be the full link of a page')
         for name, task in (tasks or {}).items():
             check_task(tool, name, task, base)
+            if switch and 'switch' in task:
+                task['main_switch'] = switch
         if sum(task['enabled'] and 'publish' in task for task in (tasks or {}).values()) > 1:
             raise BadTasks(f'{tool}: only one task can have publish')
     return tools
@@ -105,9 +116,9 @@ def codes(tools):
     return sorted(used)
 
 
-# tasks that go through start.py
+# python tasks go through start.py
 def starter(task):
-    return bool({'switch', 'edits', 'days'} & set(task))
+    return task.get('run', '').startswith('python ')
 
 
 def uses_pywikibot(folder):
@@ -142,13 +153,18 @@ def config(tool, tasks, known, repo, base=root):
         run = {'command': task['run'], 'mount': task.get('mount', 'all')}
         if starter(task):
             extra = ''
-            if 'switch' in task:
-                extra += f' --switch {task["switch"]}'
+            for key in ('main_switch', 'switch'):
+                if key in task:
+                    extra += f' --switch {task[key]}'
             if 'edits' in task:
                 extra += f' --edits {task["edits"]}'
             if 'days' in task:
                 extra += f' --days {task["days"]}'
-            if 'schedule' not in task:
+            if 'max_edits' in task:
+                extra += f' --max-edits {task["max_edits"]}'
+            if 'schedule' in task:
+                extra += f' --timeout {task.get("timeout", longest)}'
+            else:
                 extra += ' --always'
             run['command'] = f'python start.py --name {name}{extra} {task["run"].removeprefix("python ")}'
         # the login stays in user-config.py in the tool's home
@@ -160,9 +176,8 @@ def config(tool, tasks, known, repo, base=root):
             if key in task:
                 run[key] = str(task[key]) if key in ('memory', 'cpu') else task[key]
         kind = 'scheduled' if 'schedule' in task else 'continuous'
-        # a stuck job would keep the next runs from starting
         if kind == 'scheduled':
-            run.setdefault('timeout', 6 * 3600)
+            run.setdefault('timeout', longest)
         components[name] = {'component_type': kind, 'build': build, 'run': run}
     return {
         'config_version': 'v1',
