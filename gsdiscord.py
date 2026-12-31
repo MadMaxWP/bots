@@ -3,7 +3,6 @@ import html
 import json
 import os
 import re
-import resource
 import time
 import urllib.parse
 from collections import OrderedDict
@@ -117,12 +116,11 @@ for name, color in set(icons.values()) | {fallback_icon}:
     try:
         if not http.head(f"https://upload.wikimedia.org/wikipedia/commons/thumb/{h[0]}/{h[:2]}/{f}/250px-{f}.png", timeout=10).ok:
             missing_icons.add((name, color))
-            print("icon missing on commons:", f)
     except requests.RequestException:
         pass
 
 stewards, gsysops, local_wikis, gs_wikis = set(), set(), {}, set()
-loaded = posted = 0
+loaded = 0
 seen = OrderedDict()
 # where to go on when the stream breaks
 last = None
@@ -131,7 +129,6 @@ while True:
     try:
         stream = EventStreams(streams=["mediawiki.recentchange"], since=last)
         stream.register_filter(type="log")
-        print("listening to the stream")
 
         for change in stream:
             last = (change.get("meta") or {}).get("dt") or last
@@ -166,18 +163,12 @@ while True:
 
                     if new_stewards and new_wikis:
                         stewards, gsysops, local_wikis, gs_wikis = new_stewards, new_gsysops, new_local, new_wikis
-                        memory = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss // 1024
-                        print(
-                            f"loaded {len(stewards)} stewards, {len(gsysops)} global sysops, {len(gs_wikis)} gs wikis."
-                            f" {posted} posted since the last time, {memory} MB of memory"
-                        )
-                        posted = 0
                     else:
-                        print("the user list or the wiki set is empty, keeping the old lists")
+                        print("error: a list came empty, keeping the old one")
                     loaded = time.time()
                 except Exception as e:
                     # keep the old lists, try again in 5 minutes
-                    print("refresh failed:", type(e).__name__, e)
+                    print("error: refresh failed,", type(e).__name__)
                     loaded = time.time() - refresh_every + 300
                     if not stewards:
                         time.sleep(30)
@@ -301,8 +292,8 @@ while True:
                     try:
                         r = http.post(webhook, json=payload, timeout=20)
                     except requests.RequestException as e:
-                        # the error text can have the webhook in it
-                        print("discord unreachable:", type(e).__name__)
+                        # logs are public, so only the kind of error
+                        print("error: discord did not answer,", type(e).__name__)
                         time.sleep(5)
                         continue
                     if r.status_code == 429:
@@ -312,23 +303,21 @@ while True:
                             time.sleep(2)
                         continue
                     if r.status_code >= 500:
-                        print("discord is down:", r.status_code)
+                        print("error: discord is down,", r.status_code)
                         time.sleep(5)
                         continue
-                    if r.ok:
-                        posted += 1
-                    else:
-                        print("discord error:", r.status_code, r.text[:300])
+                    if not r.ok:
+                        print("error: discord said", r.status_code)
                     break
                 else:
-                    print("gave up on", wiki, "log", log_id)
+                    print("error: a message was not sent")
 
             except Exception as e:
                 # one odd event shouldn't stop the bot
-                print("skipped an event:", type(e).__name__, e)
+                print("error: skipped an event,", type(e).__name__)
 
     except KeyboardInterrupt:
         break
     except Exception as e:
-        print("stream stopped, restarting in 30s:", type(e).__name__, e)
+        print("error: stream stopped, trying again in 30 seconds,", type(e).__name__)
         time.sleep(30)
