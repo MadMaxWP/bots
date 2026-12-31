@@ -15,7 +15,8 @@ listed = re.findall(entry, rfd.text)
 # every 3 hours also look at days that left the page in the last 3 days, someone may have reopened a discussion
 gone = []
 if now.hour % 3 == 0 and now.minute < 30:
-    old = next(rfd.revisions(total=1, content=True, starttime=pywikibot.Timestamp.nowutc() - timedelta(days=3)))
+    before = pywikibot.Timestamp.nowutc(with_tz=False) - timedelta(days=3)
+    old = next(rfd.revisions(total=1, content=True, starttime=before))
     recent = [now - timedelta(days=number) for number in range(1, 4)]
     days = [f'{day.year} {day:%B} {day.day}' for day in recent] + re.findall(entry, old.text)
     gone = [day for day in dict.fromkeys(days) if day not in listed]
