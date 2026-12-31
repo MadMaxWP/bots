@@ -32,6 +32,8 @@ parser.add_argument('--always', action='store_true')
 parser.add_argument('script', nargs=argparse.REMAINDER)
 options = parser.parse_args()
 actions = {'edit', 'move', 'upload', 'rollback', 'delete', 'protect', 'patrol', 'pagetriageaction', 'markfortranslation'}
+# these can have a tag
+tag_actions = {'edit', 'move', 'upload', 'rollback', 'delete', 'protect', 'patrol'}
 wait = float(os.environ.get('SWITCH_WAIT', 60))
 home = Path(os.environ.get('TOOL_DATA_DIR', '.'))
 started = time.time()
@@ -216,7 +218,18 @@ def counted(request):
         if link := check():
             raise Stop(f'stopped, see {link}')
         checked = time.monotonic()
-    result = submit(request)
+    tagged = (options.edits or options.days) and request.action in tag_actions and request.site.hostname() == 'en.wikipedia.org'
+    if tagged:
+        request['tags'] = 'bot trial'
+    try:
+        result = submit(request)
+    except APIError as error:
+        # nothing was saved. better without the tag than not at all
+        if not tagged or not re.search('tag', error.code):
+            raise
+        print('could not add the bot trial tag:', error.code)
+        del request['tags']
+        result = submit(request)
     # an edit that changed nothing does not count
     if request.action != 'edit' or 'newrevid' in result.get('edit', {}):
         made[request.action] += 1
@@ -273,6 +286,7 @@ try:
     if not options.always:
         try:
             from pywikibot.data.api import Request
+            from pywikibot.exceptions import APIError
         except ModuleNotFoundError:
             pass
         else:
