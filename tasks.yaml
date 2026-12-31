@@ -98,6 +98,20 @@ baranbot:
     emails: onfailure
     retry: 1
 
+  ganchart:
+    enabled: true
+    about: Updates the chart of the good article nominations backlog.
+    page: https://commons.wikimedia.org/wiki/Data:GAN.chart
+    switch: https://commons.wikimedia.org/wiki/User:DreamRimmer_bot/Switch/ganchart
+    code: baranbot/python
+    run: python ganchart.py
+    edits: 2
+    brfa: https://commons.wikimedia.org/wiki/Commons:Bots/Requests/DreamRimmer_bot_4
+    schedule: "40 1 * * *"
+    max_edits: 10
+    emails: onfailure
+    retry: 1
+
   globalrenamestats:
     enabled: true
     about: Updates the statistics of global renamers.
