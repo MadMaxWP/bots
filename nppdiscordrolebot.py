@@ -1,5 +1,6 @@
 import asyncio
 import json
+import logging
 import os
 import time
 
@@ -273,6 +274,7 @@ async def run_sync():
 
         except Exception as error:
             sync_status.update(time=int(time.time()), changes=None, error=f"{type(error).__name__}: {error}")
+            print("error: sync failed,", type(error).__name__)
             raise
 
         sync_status.update(time=int(time.time()), changes=changes, error=None)
@@ -518,4 +520,4 @@ async def on_authenticated_sync():
     await run_sync()
 
 
-client.run(discord_token)
+client.run(discord_token, log_level=logging.ERROR)
