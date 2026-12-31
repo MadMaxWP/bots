@@ -119,6 +119,20 @@ components:
       emails: onfailure
       timeout: 3600
       retry: 1
+  ganchart:
+    component_type: scheduled
+    build:
+      reuse_from: afd
+    run:
+      command: env PYWIKIBOT_DIR=/data/project/baranbot python start.py --name ganchart
+        --switch https://meta.wikimedia.org/wiki/User:DreamRimmer_bot/Switch --switch
+        https://commons.wikimedia.org/wiki/User:DreamRimmer_bot/Switch/ganchart --edits
+        2 --max-edits 10 --timeout 21600 ganchart.py
+      mount: all
+      schedule: 40 1 * * *
+      emails: onfailure
+      retry: 1
+      timeout: 21600
   globalrenamestats:
     component_type: scheduled
     build:
